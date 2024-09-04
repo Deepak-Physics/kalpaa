@@ -1,0 +1,13 @@
+{
+	"indexes": {
+		"occupancies": [
+			1, 10
+		],
+		"magnitudes": [
+			1, 2, 3
+		],
+		"orientations": [
+			"fixedxy"
+		]
+	}
+}
