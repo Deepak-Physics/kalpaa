@@ -39,7 +39,6 @@
     "nix-github-actions": {
       "inputs": {
         "nixpkgs": [
-          "poetry2nixSrc",
           "nixpkgs"
         ]
       },
@@ -59,11 +58,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1725476236,
-        "narHash": "sha256-jhtkFFP0v0z0m8oznMJ5szoPA72CGaeJYSv7/uaGpS4=",
+        "lastModified": 1725480397,
+        "narHash": "sha256-hJRxRQWjmbyJLb/EOT/myVB2W2WwljylfmH6A1271Bk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e9f994aaff25e101d165245dcda1965d7871ff73",
+        "rev": "2ee7f04061a8682013c44ce2702ec8af974645aa",
         "type": "github"
       },
       "original": {
@@ -150,7 +149,6 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
-          "poetry2nixSrc",
           "nixpkgs"
         ]
       },
