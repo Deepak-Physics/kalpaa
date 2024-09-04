@@ -43,7 +43,7 @@ fmt:
 	else
 		poetry run black .
 	fi
-	find single_dipole_4 -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
+	find kalpa -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 	find bin -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 	# find tests -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 

@@ -1,6 +1,6 @@
-from single_dipole_4.common.model_params import get_model
-from single_dipole_4.common.cli_utils import set_up_logging
-from single_dipole_4.common.runner_utils import (
+from kalpa.common.model_params import get_model
+from kalpa.common.cli_utils import set_up_logging
+from kalpa.common.runner_utils import (
 	new_cd,
 	tantri_binned_output_name,
 	tantri_full_output_name,

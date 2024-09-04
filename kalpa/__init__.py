@@ -1,6 +1,6 @@
-from single_dipole_4.read_bin_csv import read_dots_and_binned
-from single_dipole_4.common import get_model
-from single_dipole_4.config import (
+from kalpa.read_bin_csv import read_dots_and_binned
+from kalpa.common import get_model
+from kalpa.config import (
 	Config,
 	TantriConfig,
 	GeneralConfig,

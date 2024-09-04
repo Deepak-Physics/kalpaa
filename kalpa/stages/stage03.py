@@ -15,8 +15,8 @@ import logging
 # # import itertools
 import pdme
 
-import single_dipole_4.stages
-import single_dipole_4.stages.stage03_1
+import kalpa.stages
+import kalpa.stages.stage03_1
 import tantri.cli
 import tantri.cli.file_importer
 import tantri.dipoles.types
@@ -25,8 +25,8 @@ import tantri.dipoles.types
 #
 #
 # folder in curr dir
-import single_dipole_4
-import single_dipole_4.common
+import kalpa
+import kalpa.common
 
 
 _logger = logging.getLogger(__name__)
@@ -70,7 +70,7 @@ def read_coalesced_csv(parent_path: pathlib.Path, dot_name: str, target_cost):
 
 
 class Stage03Runner:
-	def __init__(self, config: single_dipole_4.Config):
+	def __init__(self, config: kalpa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage03 runner with {config=}")
 
@@ -85,7 +85,7 @@ class Stage03Runner:
 		_logger.info(f"Got dots {self.dots=}")
 
 	def merge_coalesceds(self, sorted_dir: pathlib.Path):
-		out_path = sorted_dir / single_dipole_4.common.merged_coalesced_name()
+		out_path = sorted_dir / kalpa.common.merged_coalesced_name()
 		with out_path.open("w", newline="") as outfile:
 			writer = csv.DictWriter(outfile, OUT_FIELDNAMES)
 			writer.writeheader()
@@ -100,15 +100,15 @@ class Stage03Runner:
 		"""
 		Subdir passed in should be e.g. <>/out/z-10-1/
 		"""
-		with single_dipole_4.common.new_cd(subdir):
+		with kalpa.common.new_cd(subdir):
 
 			_logger.debug(f"Running inside {subdir=}")
 
-			single_dipole_4.stages.stage03_1.move_all_in_dipoles(subdir / "dipoles")
+			kalpa.stages.stage03_1.move_all_in_dipoles(subdir / "dipoles")
 
 			seed_index = 0
 
-			sorted_dir = pathlib.Path(single_dipole_4.common.sorted_bayesruns_name())
+			sorted_dir = pathlib.Path(kalpa.common.sorted_bayesruns_name())
 			_logger.info(f"{sorted_dir.resolve()}")
 
 			for cost in self.config.deepdog_config.costs_to_try:
@@ -138,7 +138,7 @@ class Stage03Runner:
 	#
 
 	def run(self):
-		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <single_dipole_4>/out/z-10-2/dipoles"""
+		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <kalpa>/out/z-10-2/dipoles"""
 		out_dir_path = self.config.get_out_dir_path()
 		subdirs = [child for child in out_dir_path.iterdir() if child.is_dir]
 		# _logger.info(f"Going to execute within each of the directories in {subdirs=}")
@@ -170,19 +170,19 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		single_dipole_4.TantriConfig(31415, 100, 5, 100000),
-		single_dipole_4.TantriConfig(314, 100, 0.00005, 100000),
+		kalpa.TantriConfig(31415, 100, 5, 100000),
+		kalpa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = single_dipole_4.GenerationConfig(
+	generation_config = kalpa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[1],
 		num_replicas=3,
 		orientations=[tantri.dipoles.types.Orientation.Z],
 	)
 
-	config = single_dipole_4.Config(generation_config=generation_config)
+	config = kalpa.Config(generation_config=generation_config)
 
-	single_dipole_4.common.set_up_logging(config, args.log_file)
+	kalpa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

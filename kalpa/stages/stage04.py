@@ -2,9 +2,9 @@ import typing
 import logging
 import argparse
 import csv
-import single_dipole_4
-import single_dipole_4.common
-import single_dipole_4.inference_coalesce
+import kalpa
+import kalpa.common
+import kalpa.inference_coalesce
 import tantri.dipoles.types
 
 _logger = logging.getLogger(__name__)
@@ -93,7 +93,7 @@ def is_actual(row, actual_normal_orientation, actual_count):
 
 
 class Stage04Runner:
-	def __init__(self, config: single_dipole_4.Config):
+	def __init__(self, config: kalpa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage04 runner with {config=}")
 
@@ -104,8 +104,8 @@ class Stage04Runner:
 		subdir_path = self.config.get_out_dir_path() / subdir_name
 		csv_path = (
 			subdir_path
-			/ single_dipole_4.common.sorted_bayesruns_name()
-			/ single_dipole_4.common.merged_coalesced_name()
+			/ kalpa.common.sorted_bayesruns_name()
+			/ kalpa.common.merged_coalesced_name()
 		)
 		_logger.debug(f"Reading {csv_path=}")
 		with csv_path.open(mode="r", newline="") as csvfile:
@@ -148,7 +148,7 @@ class Stage04Runner:
 			megamerged_reader = csv.DictReader(infile)
 			rows = [row for row in megamerged_reader]
 			_logger.debug(rows[0])
-			coalescer = single_dipole_4.inference_coalesce.Coalescer(
+			coalescer = kalpa.inference_coalesce.Coalescer(
 				rows, num_replicas=self.config.generation_config.num_replicas
 			)
 			_logger.info(coalescer.actual_dict.keys())
@@ -191,19 +191,19 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		single_dipole_4.TantriConfig(31415, 100, 5, 100000),
-		single_dipole_4.TantriConfig(314, 100, 0.00005, 100000),
+		kalpa.TantriConfig(31415, 100, 5, 100000),
+		kalpa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = single_dipole_4.GenerationConfig(
+	generation_config = kalpa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[1],
 		num_replicas=3,
 		orientations=[tantri.dipoles.types.Orientation.Z],
 	)
 
-	config = single_dipole_4.Config(generation_config=generation_config)
+	config = kalpa.Config(generation_config=generation_config)
 
-	single_dipole_4.common.set_up_logging(config, args.log_file)
+	kalpa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

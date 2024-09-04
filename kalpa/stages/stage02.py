@@ -30,8 +30,8 @@ import json
 #
 #
 # folder in curr dir
-import single_dipole_4
-import single_dipole_4.common
+import kalpa
+import kalpa.common
 
 
 _logger = logging.getLogger(__name__)
@@ -74,7 +74,7 @@ def enumify_orientation_string(
 
 
 class Stage02Runner:
-	def __init__(self, config: single_dipole_4.Config):
+	def __init__(self, config: kalpa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage02 runner with {config=}")
 
@@ -106,7 +106,7 @@ class Stage02Runner:
 			return ["dot1", "dot2", current_dot]
 
 	def run_in_subdir(self, subdir: pathlib.Path):
-		with single_dipole_4.common.new_cd(subdir):
+		with kalpa.common.new_cd(subdir):
 			_logger.debug(f"Running inside {subdir=}")
 
 			# TODO hardcoding that we're executing every job index.
@@ -140,7 +140,7 @@ class Stage02Runner:
 		seed_index: int,
 	):
 		# _logger.info(f"Got job index {job_index}")
-		# NOTE This guy runs inside subdirs, obviously. In something like <single_dipole_4>/out/z-10-2/dipoles
+		# NOTE This guy runs inside subdirs, obviously. In something like <kalpa>/out/z-10-2/dipoles
 
 		# we had job_index, trial_name, args let's see what we need
 
@@ -153,10 +153,10 @@ class Stage02Runner:
 		)
 		num_tantri_configs = len(self.config.generation_config.tantri_configs)
 		binned_datas = [
-			single_dipole_4.read_dots_and_binned(
+			kalpa.read_dots_and_binned(
 				self.config.get_dots_json_path(),
 				pathlib.Path("..")
-				/ single_dipole_4.common.tantri_binned_output_name(tantri_index),
+				/ kalpa.common.tantri_binned_output_name(tantri_index),
 			)
 			for tantri_index in range(num_tantri_configs)
 		]
@@ -188,11 +188,11 @@ class Stage02Runner:
 
 		mccount, mccountcycles = occupancies_dict[avg_filled]
 
-		model_params = single_dipole_4.ReducedModelParams(
+		model_params = kalpa.ReducedModelParams(
 			count=avg_filled, log_magnitude=log_magnitude, orientation=orientation
 		)
 
-		models.append(single_dipole_4.get_model(model_params))
+		models.append(kalpa.get_model(model_params))
 
 		_logger.info(f"have {len(models)} models to look at")
 		if len(models) == 1:
@@ -229,7 +229,7 @@ class Stage02Runner:
 		_logger.info(results)
 
 	def run(self):
-		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <single_dipole_4>/out/z-10-2/dipoles"""
+		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <kalpa>/out/z-10-2/dipoles"""
 		out_dir_path = self.config.get_out_dir_path()
 		subdirs = [child for child in out_dir_path.iterdir() if child.is_dir]
 		# _logger.info(f"Going to execute within each of the directories in {subdirs=}")
@@ -261,14 +261,14 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		single_dipole_4.TantriConfig(31415, 100, 5, 100000),
-		single_dipole_4.TantriConfig(314, 100, 0.00005, 100000),
+		kalpa.TantriConfig(31415, 100, 5, 100000),
+		kalpa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = single_dipole_4.GenerationConfig(tantri_configs=tantri_configs)
+	generation_config = kalpa.GenerationConfig(tantri_configs=tantri_configs)
 
-	config = single_dipole_4.Config(generation_config=generation_config)
+	config = kalpa.Config(generation_config=generation_config)
 
-	single_dipole_4.common.set_up_logging(config, args.log_file)
+	kalpa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

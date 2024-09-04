@@ -1,4 +1,4 @@
-import single_dipole_4.common
+import kalpa.common
 import os
 import logging
 import argparse
@@ -27,7 +27,7 @@ def target_dir(filename) -> BFile:
 		raise ValueError(f"Could not parse {filename=}")
 	tag = parsed_slug["tag"]
 	cost = parsed_slug["target_cost"]
-	target_dirname = f"{single_dipole_4.common.sorted_bayesruns_name()}/{tag}-{cost}"
+	target_dirname = f"{kalpa.common.sorted_bayesruns_name()}/{tag}-{cost}"
 	file = fileresult.path
 
 	bfile = BFile(file=file, target_dirname=target_dirname)
@@ -49,7 +49,7 @@ def move_all_in_dipoles(dipoles_path: pathlib.Path):
 
 	_logger.info(f"Going to try to move files in {dipoles_path=}")
 
-	sorted_dir = pathlib.Path(single_dipole_4.common.sorted_bayesruns_name())
+	sorted_dir = pathlib.Path(kalpa.common.sorted_bayesruns_name())
 	sorted_dir.mkdir(exist_ok=True, parents=True)
 
 	bayesruns = [

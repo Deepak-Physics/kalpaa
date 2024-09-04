@@ -1,11 +1,11 @@
 import pathlib
 import logging
-import single_dipole_4.config
+import kalpa.config
 import typing
 
 
 def set_up_logging(
-	config: single_dipole_4.config.Config,
+	config: kalpa.config.Config,
 	log_file: typing.Optional[str],
 	create_logfile_parents: bool = True,
 ):

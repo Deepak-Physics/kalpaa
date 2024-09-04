@@ -4,8 +4,8 @@ import json
 import pathlib
 import argparse
 import logging
-import single_dipole_4
-import single_dipole_4.common
+import kalpa
+import kalpa.common
 import tantri.cli
 import tantri.dipoles.types
 
@@ -78,7 +78,7 @@ _logger = logging.getLogger(__name__)
 
 
 class Stage01Runner:
-	def __init__(self, config: single_dipole_4.Config):
+	def __init__(self, config: kalpa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage01 runner with {config=}")
 
@@ -100,12 +100,12 @@ class Stage01Runner:
 		dipoles_json = directory / "dipoles.json"
 
 		with open(config_json, "w") as conf_file:
-			params = single_dipole_4.ReducedModelParams(
+			params = kalpa.ReducedModelParams(
 				count=count, orientation=tantri.dipoles.types.Orientation(orientation)
 			)
 			_logger.debug(f"Got params {params=}")
 			json.dump(params.config_dict(seed), conf_file)
-			# json.dump(single_dipole_4.common.model_config_dict(count, orientation, seed), conf_file)
+			# json.dump(kalpa.common.model_config_dict(count, orientation, seed), conf_file)
 
 		tantri.cli._generate_dipoles(config_json, dipoles_json, (seed, replica, 1))
 
@@ -113,10 +113,10 @@ class Stage01Runner:
 		for tantri_index, tantri_config in enumerate(
 			self.config.generation_config.tantri_configs
 		):
-			output_csv = directory / single_dipole_4.common.tantri_full_output_name(
+			output_csv = directory / kalpa.common.tantri_full_output_name(
 				tantri_index
 			)
-			binned_csv = directory / single_dipole_4.common.tantri_binned_output_name(
+			binned_csv = directory / kalpa.common.tantri_binned_output_name(
 				tantri_index
 			)
 			tantri.cli._write_apsd(
@@ -191,19 +191,19 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		single_dipole_4.TantriConfig(31415, 100, 5, 100000),
-		single_dipole_4.TantriConfig(314, 100, 0.00005, 100000),
+		kalpa.TantriConfig(31415, 100, 5, 100000),
+		kalpa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = single_dipole_4.GenerationConfig(
+	generation_config = kalpa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[1],
 		num_replicas=3,
 		orientations=[tantri.dipoles.types.Orientation.Z],
 	)
 
-	config = single_dipole_4.Config(generation_config=generation_config)
+	config = kalpa.Config(generation_config=generation_config)
 
-	single_dipole_4.common.set_up_logging(config, args.log_file)
+	kalpa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 
