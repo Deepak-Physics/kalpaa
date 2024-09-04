@@ -113,9 +113,7 @@ class Stage01Runner:
 		for tantri_index, tantri_config in enumerate(
 			self.config.generation_config.tantri_configs
 		):
-			output_csv = directory / kalpa.common.tantri_full_output_name(
-				tantri_index
-			)
+			output_csv = directory / kalpa.common.tantri_full_output_name(tantri_index)
 			binned_csv = directory / kalpa.common.tantri_binned_output_name(
 				tantri_index
 			)
