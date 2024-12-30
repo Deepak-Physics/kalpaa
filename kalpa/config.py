@@ -88,7 +88,7 @@ class DeepdogConfig:
 	costs_to_try: typing.Sequence[float] = field(default_factory=lambda: [10, 1, 0.1])
 	target_success: int = 1000
 	max_monte_carlo_cycles_steps: int = 20
-	# Whetehr to use a log log cost function
+	# Whether to use a log log cost function
 	use_log_noise: bool = False
 
 
