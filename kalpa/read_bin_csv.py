@@ -58,6 +58,7 @@ class StDevUsingCostFunction:
 		dot_inputs_array,
 		actual_measurement_array,
 		actual_stdev_array,
+		log_noise: bool = False,
 	):
 		_logger.info(f"Cost function with measurement type of {measurement_type}")
 		self.measurement_type = measurement_type
@@ -66,6 +67,16 @@ class StDevUsingCostFunction:
 		self.actual_measurement_array2 = actual_measurement_array**2
 		self.actual_stdev_array = actual_stdev_array
 		self.actual_stdev_array2 = actual_stdev_array**2
+
+		self.use_log_noise = log_noise
+		self.log_actual = numpy.log(self.actual_measurement_array)
+		self.log_denom2 = (numpy.log(self.actual_stdev_array + self.actual_measurement_array) - numpy.log(self.actual_measurement_array))**2
+		# if self.use_log_noise:
+		# 	_logger.debug("remove these debugs later")
+		# 	_logger.debug(self.actual_measurement_array)
+		# 	_logger.debug(self.actual_stdev_array)
+		# 	_logger.debug(self.log_actual)
+		# 	_logger.debug(self.log_denom2)
 
 	def __call__(self, dipoles_to_test):
 		if self.measurement_type == X_ELECTRIC_FIELD:
@@ -76,7 +87,12 @@ class StDevUsingCostFunction:
 			vals = pdme.util.fast_v_calc.fast_vs_for_dipoleses(
 				self.dot_inputs_array, dipoles_to_test
 			)
-		diffs = ((vals - self.actual_measurement_array) ** 2) / self.actual_stdev_array2
+
+		if self.use_log_noise:
+			diffs = ((numpy.log(vals) - self.log_actual) **2) / self.log_denom2
+		else:
+			diffs = ((vals - self.actual_measurement_array) ** 2) / self.actual_stdev_array2
+
 		return numpy.sqrt(diffs.mean(axis=-1))
 
 
@@ -202,6 +218,7 @@ class BinnedData:
 	csv_dict: typing.Dict[str, typing.Any]
 	measurement_type: str
 
+	# we're ignoring stdevs for the current moment, as in the calculator single_dipole_matches.py script.
 	def _dot_to_measurement(self, dot_name: str) -> typing.Sequence[Measurement]:
 		if dot_name not in self.dots_dict:
 			raise KeyError(f"Could not find {dot_name=} in {self.dots_dict=}")
@@ -255,6 +272,7 @@ class BinnedData:
 	def _stdev_cost_function(
 		self,
 		measurements: typing.Sequence[Measurement],
+		use_log_noise: bool = False,
 	):
 		meas_array = numpy.array([m.dot_measurement.v for m in measurements])
 		stdev_array = numpy.array([m.stdev for m in measurements])
@@ -266,7 +284,7 @@ class BinnedData:
 		_logger.debug(f"Obtained {input_array=}")
 
 		return StDevUsingCostFunction(
-			self.measurement_type, input_array, meas_array, stdev_array
+			self.measurement_type, input_array, meas_array, stdev_array, use_log_noise
 		)
 
 	def cost_function_filter(self, dot_names: typing.Sequence[str], target_cost: float):
@@ -277,10 +295,13 @@ class BinnedData:
 		)
 
 	def stdev_cost_function_filter(
-		self, dot_names: typing.Sequence[str], target_cost: float
+		self,
+		dot_names: typing.Sequence[str],
+		target_cost: float,
+		use_log_noise: bool = False,
 	):
 		measurements = self.measurements(dot_names)
-		cost_function = self._stdev_cost_function(measurements)
+		cost_function = self._stdev_cost_function(measurements, use_log_noise)
 		return deepdog.direct_monte_carlo.cost_function_filter.CostFunctionTargetFilter(
 			cost_function, target_cost
 		)

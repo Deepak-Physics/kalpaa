@@ -7,7 +7,10 @@ import logging
 import kalpa
 import kalpa.common
 import tantri.cli
+import tantri.cli.input_files
+import tantri.cli.input_files.write_dipoles
 import tantri.dipoles.types
+import typing
 
 
 _logger = logging.getLogger(__name__)
@@ -113,7 +116,9 @@ class Stage01Runner:
 		for tantri_index, tantri_config in enumerate(
 			self.config.generation_config.tantri_configs
 		):
-			output_csv = directory / kalpa.common.tantri_full_output_name(tantri_index)
+			output_csv = directory / kalpa.common.tantri_full_output_name(
+				tantri_index
+			)
 			binned_csv = directory / kalpa.common.tantri_binned_output_name(
 				tantri_index
 			)
@@ -131,16 +136,95 @@ class Stage01Runner:
 				True,
 			)
 
+	# This whole method is duplication and is ripe for refactor, but that's fine!
+	# deliberately bad to get it done.
+	# here we're going to be manually specifying dipoles as we have from our config
+	def generate_override_dipole(
+		self, seed: int, override_name: str, override_dipoles: typing.Sequence[tantri.dipoles.types.DipoleTO]
+	):
+		"""
+		create a directory, populate it with stuff.
+
+		seed: still a seed integer to use
+		override_name: the name of this dipole configuration, from config file
+		override_dipoles: dipoles to override
+
+		"""
+
+		_logger.info(
+			f"Writing override config {override_name} with dipoles: [{override_dipoles}]"
+		)
+		out = self.config.get_out_dir_path()
+		directory = out / f"{override_name}"
+		directory.mkdir(parents=True, exist_ok=True)
+		
+		_logger.debug("generated override directory")
+		
+		# config_json = directory / "generation_config.json"
+		dipoles_json = directory / "dipoles.json"
+
+		# with open(config_json, "w") as conf_file:
+		# 	params = kalpa.ReducedModelParams(
+		# 		count=count, orientation=tantri.dipoles.types.Orientation(orientation)
+		# 	)
+		# 	_logger.debug(f"Got params {params=}")
+		# 	json.dump(params.config_dict(seed), conf_file)
+		# 	# json.dump(kalpa.common.model_config_dict(count, orientation, seed), conf_file)
+
+		# the original logic looked like this:
+		# tantri.cli._generate_dipoles(config_json, dipoles_json, (seed, replica, 1))
+		# We're replicating the bit that wrote the dipoles here, but that's a refactor opportunity
+		with dipoles_json.open("w") as dipole_out:
+			dipole_out.write(
+				json.dumps(
+					[dip.as_dict() for dip in override_dipoles],
+					cls=tantri.cli.input_files.write_dipoles.NumpyEncoder
+				)
+			)
+
+		_logger.info(f"Wrote to dipoles file {dipoles_json}")
+
+		# tantri.cli._write_apsd(dipoles_json, DOTS, X_ELECTRIC_FIELD, DELTA_T, NUM_ITERATIONS, NUM_BIN_TS, (index, replica, 2), output_csv, binned_csv, BIN_WIDTH_LOG, True)
+		for tantri_index, tantri_config in enumerate(
+			self.config.generation_config.tantri_configs
+		):
+			output_csv = directory / kalpa.common.tantri_full_output_name(
+				tantri_index
+			)
+			binned_csv = directory / kalpa.common.tantri_binned_output_name(
+				tantri_index
+			)
+			tantri.cli._write_apsd(
+				dipoles_json,
+				self.config.general_config.dots_json_name,
+				self.config.general_config.measurement_type.value,
+				tantri_config.delta_t,
+				tantri_config.num_iterations,
+				self.config.generation_config.num_bin_time_series,
+				(seed, 2),
+				output_csv,
+				binned_csv,
+				self.config.generation_config.bin_log_width,
+				True,
+			)
+
 	def run(self):
 		seed_index = 0
-		for count in self.config.generation_config.counts:
-			for orientation in self.config.generation_config.orientations:
-				for replica in range(self.config.generation_config.num_replicas):
-					_logger.info(
-						f"Generating for {seed_index=}: [{count=}, {orientation=}, {replica=}"
-					)
-					self.generate_single_subdir(seed_index, count, orientation, replica)
-					seed_index += 1
+		if self.config.generation_config.override_dipole_configs is None:
+			# should be by default
+			_logger.debug("no override needed!")
+			for count in self.config.generation_config.counts:
+				for orientation in self.config.generation_config.orientations:
+					for replica in range(self.config.generation_config.num_replicas):
+						_logger.info(
+							f"Generating for {seed_index=}: [{count=}, {orientation=}, {replica=}"
+						)
+						self.generate_single_subdir(seed_index, count, orientation, replica)
+						seed_index += 1
+		else:
+			_logger.debug(f"Dipole generation override received: {self.config.generation_config.override_dipole_configs}")
+			for override_name, override_dipoles in self.config.generation_config.override_dipole_configs.items():
+				self.generate_override_dipole(seed_index, override_name, override_dipoles)
 
 
 def parse_args():

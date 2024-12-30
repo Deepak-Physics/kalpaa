@@ -66,45 +66,37 @@ class Coalescer:
 		_logger.debug(f"subdict keys: {subdict.keys()}")
 
 		# TODO hardcoding 3 generations
-		if self.num_replicas != 3:
-			raise ValueError(
-				f"num replicas was {self.num_replicas}, but we've hard coded 3"
-			)
+		# if self.num_replicas != 3:
+		# 	raise ValueError(
+		# 		f"num replicas was {self.num_replicas}, but we've hard coded 3"
+		# 	)
 		# generations_keys = ["0", "1", "2"]
+
+		_logger.info(f"Going through generation {0}")
 
 		# 0th gen is easiest
 		for model_key, val in subdict["0"].items():
 			val["coalesced_prob"] = val["prob"]
 
-		weight1 = sum(
-			[
-				float(subdict["0"][key]["coalesced_prob"])
-				* float(subdict["1"][key]["prob"])
-				for key in subdict["1"].keys()
-			]
-		)
-		_logger.debug(weight1)
-		for model_key, val in subdict["1"].items():
-			val["coalesced_prob"] = (
-				float(val["prob"])
-				* float(subdict["0"][model_key]["coalesced_prob"])
-				/ weight1
-			)
+		if self.num_replicas > 1:
+			for gen in range(1, self.num_replicas): 
+				_logger.info(f"Going through generation {gen}")
 
-		weight2 = sum(
-			[
-				float(subdict["1"][key]["coalesced_prob"])
-				* float(subdict["2"][key]["prob"])
-				for key in subdict["2"].keys()
-			]
-		)
-		_logger.debug(weight2)
-		for model_key, val in subdict["2"].items():
-			val["coalesced_prob"] = (
-				float(val["prob"])
-				* float(subdict["1"][model_key]["coalesced_prob"])
-				/ weight2
-			)
+				generation_weight = sum(
+					[
+						float(subdict[str(gen - 1)][key]["coalesced_prob"])
+						* float(subdict[str(gen)][key]["prob"])
+						for key in subdict[str(gen)].keys()
+					]
+				)
+				_logger.debug(generation_weight)
+				for model_key, val in subdict[str(gen)].items():
+					val["coalesced_prob"] = (
+						float(val["prob"])
+						* float(subdict[str(gen-1)][model_key]["coalesced_prob"])
+						/ generation_weight
+					)
+
 
 	def coalesce_all(self):
 		for actual_key in self.actual_dict.keys():

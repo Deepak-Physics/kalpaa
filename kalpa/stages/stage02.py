@@ -178,12 +178,16 @@ class Stage02Runner:
 
 		# TODO find way to store this as a global config file
 		occupancies_dict = {
-			1: (1000, 1000),
-			10: (1000, 100),
-			16: (10000, 10),
-			31: (1000, 100),
-			56: (1000, 100),
-			100: (100, 100),
+			1: (500, 1000),
+			2: (250, 2000),
+			3: (250, 2000),
+			5: (100, 5000),
+			10: (50, 10000),
+			16: (50, 10000),
+			17: (50, 10000),
+			31: (50, 10000),
+			56: (25, 20000),
+			100: (5, 100000),
 		}
 
 		mccount, mccountcycles = occupancies_dict[avg_filled]
@@ -212,7 +216,7 @@ class Stage02Runner:
 		_logger.info(f"{deepdog_config=}")
 
 		stdev_cost_function_filters = [
-			b.stdev_cost_function_filter(dot_names, cost) for b in binned_datas
+			b.stdev_cost_function_filter(dot_names, cost, self.config.deepdog_config.use_log_noise) for b in binned_datas
 		]
 
 		_logger.debug(f"{stdev_cost_function_filters=}")

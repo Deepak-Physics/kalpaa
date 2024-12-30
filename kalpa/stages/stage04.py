@@ -121,6 +121,31 @@ class Stage04Runner:
 				out_list.append(row)
 			return out_list
 
+	def read_merged_coalesced_csv_override(self, override_name: str) -> typing.Sequence:
+		subdir_name = override_name
+		subdir_path = self.config.get_out_dir_path() / subdir_name
+		csv_path = (
+			subdir_path
+			/ kalpa.common.sorted_bayesruns_name()
+			/ kalpa.common.merged_coalesced_name()
+		)
+		_logger.debug(f"Reading {csv_path=}")
+		with csv_path.open(mode="r", newline="") as csvfile:
+			reader = csv.DictReader(csvfile)
+			out_list = []
+			for row in reader:
+				# We can't put any of the actual info in because it's totally arbitrary, but that's fine!
+
+				# normal_orientation = ORIENTATION_DICT[orientation]
+				row["subdir_name"] = subdir_name
+				# row["actual_orientation"] = ORIENTATION_DICT[orientation]
+				# row["actual_avg_filled"] = count
+				# row["generation_replica_index"] = replica
+				# row["is_row_actual"] = is_actual(row, normal_orientation, count)
+				out_list.append(row)
+			return out_list
+
+
 	def run(self):
 		megamerged_path = (
 			self.config.get_out_dir_path() / self.config.general_config.mega_merged_name
@@ -130,46 +155,64 @@ class Stage04Runner:
 		with megamerged_path.open(mode="w", newline="") as outfile:
 			writer = csv.DictWriter(outfile, MERGED_OUT_FIELDNAMES)
 			writer.writeheader()
-			for count in self.config.generation_config.counts:
-				for orientation in self.config.generation_config.orientations:
-					for replica in range(self.config.generation_config.num_replicas):
-						_logger.info(f"Reading {count=} {orientation=} {replica=}")
-						rows = self.read_merged_coalesced_csv(
-							orientation, count, replica
-						)
-						for row in rows:
-							writer.writerow(row)
+
+
+			if self.config.generation_config.override_dipole_configs is None:
+
+				for count in self.config.generation_config.counts:
+					for orientation in self.config.generation_config.orientations:
+						for replica in range(self.config.generation_config.num_replicas):
+							_logger.info(f"Reading {count=} {orientation=} {replica=}")
+							rows = self.read_merged_coalesced_csv(
+								orientation, count, replica
+							)
+							for row in rows:
+								writer.writerow(row)
+			
+			else:
+				_logger.debug(f"We had overridden dipole config, using override {self.config.generation_config.override_dipole_configs}")
+				for override_name in self.config.generation_config.override_dipole_configs.keys():
+					_logger.info(f"Working for subdir {override_name}")
+					rows = self.read_merged_coalesced_csv_override(
+						override_name
+					)
+					for row in rows:
+						writer.writerow(row)
+
 
 		# merge with inference
 
-		with megamerged_path.open(mode="r", newline="") as infile:
-			# Note that if you pass in fieldnames to a DictReader it doesn't skip. So this is bad:
-			# 	megamerged_reader = csv.DictReader(infile, fieldnames=MERGED_OUT_FIELDNAMES)
-			megamerged_reader = csv.DictReader(infile)
-			rows = [row for row in megamerged_reader]
-			_logger.debug(rows[0])
-			coalescer = kalpa.inference_coalesce.Coalescer(
-				rows, num_replicas=self.config.generation_config.num_replicas
-			)
-			_logger.info(coalescer.actual_dict.keys())
+		if self.config.generation_config.override_dipole_configs is None:
 
-			# coalescer.coalesce_generations(("fixedxy", "1"), "dot1")
+			with megamerged_path.open(mode="r", newline="") as infile:
+				# Note that if you pass in fieldnames to a DictReader it doesn't skip. So this is bad:
+				# 	megamerged_reader = csv.DictReader(infile, fieldnames=MERGED_OUT_FIELDNAMES)
+				megamerged_reader = csv.DictReader(infile)
+				rows = [row for row in megamerged_reader]
+				_logger.debug(rows[0])
+				coalescer = kalpa.inference_coalesce.Coalescer(
+					rows, num_replicas=self.config.generation_config.num_replicas
+				)
+				_logger.info(coalescer.actual_dict.keys())
 
-			coalesced = coalescer.coalesce_all()
+				# coalescer.coalesce_generations(("fixedxy", "1"), "dot1")
 
-			inferenced_path = (
-				self.config.get_out_dir_path()
-				/ self.config.general_config.mega_merged_inferenced_name
-			)
-			with inferenced_path.open(mode="w", newline="") as outfile:
-				writer = csv.DictWriter(outfile, fieldnames=INFERENCED_OUT_FIELDNAMES)
-				writer.writeheader()
-				for val in coalesced.values():
-					for dots in val.values():
-						for generation in dots.values():
-							for row in generation.values():
-								writer.writerow(row)
+				coalesced = coalescer.coalesce_all()
 
+				inferenced_path = (
+					self.config.get_out_dir_path()
+					/ self.config.general_config.mega_merged_inferenced_name
+				)
+				with inferenced_path.open(mode="w", newline="") as outfile:
+					writer = csv.DictWriter(outfile, fieldnames=INFERENCED_OUT_FIELDNAMES)
+					writer.writeheader()
+					for val in coalesced.values():
+						for dots in val.values():
+							for generation in dots.values():
+								for row in generation.values():
+									writer.writerow(row)
+		else:
+			_logger.info("skipping inference metamerge, overridden dipole config specified")
 
 def parse_args():
 

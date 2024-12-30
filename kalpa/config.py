@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import typing
 import tantri.dipoles.types
 import pathlib
-from enum import Enum
+from enum import Enum, IntEnum
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -14,21 +14,30 @@ class MeasurementTypeEnum(Enum):
 	POTENTIAL = "electric-potential"
 	X_ELECTRIC_FIELD = "x-electric-field"
 
+class SkipToStage(IntEnum):
+	# shouldn't need this lol
+	STAGE_01 = 0
+	STAGE_02 = 1
+	STAGE_03 = 2
+	STAGE_04 = 3
+
 
 # Copy over some random constants to see if they're ever reused
 
 
 @dataclass(frozen=True)
 class GeneralConfig:
-	dots_json_name = "dots.json"
-	indexes_json_name = "indexes.json"
-	out_dir_name = "out"
-	log_pattern = "%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s"
+	dots_json_name: str = "dots.json"
+	indexes_json_name: str = "indexes.json"
+	out_dir_name: str = "out"
+	log_pattern: str = "%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s"
 	measurement_type: MeasurementTypeEnum = MeasurementTypeEnum.X_ELECTRIC_FIELD
 	root_directory: pathlib.Path = pathlib.Path.cwd()
 
-	mega_merged_name = "mega_merged_coalesced.csv"
-	mega_merged_inferenced_name = "mega_merged_coalesced_inferenced.csv"
+	mega_merged_name: str = "mega_merged_coalesced.csv"
+	mega_merged_inferenced_name: str = "mega_merged_coalesced_inferenced.csv"
+
+	skip_to_stage: typing.Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -51,11 +60,17 @@ class GenerationConfig:
 			tantri.dipoles.types.Orientation.XY,
 		]
 	)
+	# TODO: what's replica here?
 	num_replicas: int = 3
+
+	# the above three can be overrided with manually specified configurations
+	override_dipole_configs: typing.Optional[typing.Mapping[str, typing.Sequence[tantri.dipoles.types.DipoleTO]]] = None
 
 	tantri_configs: typing.Sequence[TantriConfig] = field(
 		default_factory=lambda: [TantriConfig()]
 	)
+
+
 
 	num_bin_time_series: int = 25
 	bin_log_width: float = 0.25
@@ -70,6 +85,8 @@ class DeepdogConfig:
 	costs_to_try: typing.Sequence[float] = field(default_factory=lambda: [10, 1, 0.1])
 	target_success: int = 1000
 	max_monte_carlo_cycles_steps: int = 20
+	# Whetehr to use a log log cost function
+	use_log_noise: bool = False
 
 
 @dataclass(frozen=True)
@@ -80,7 +97,7 @@ class Config:
 
 	def absify(self, filename: str) -> pathlib.Path:
 		ret = (self.general_config.root_directory / filename).resolve()
-		_logger.debug(f"Absifying {filename=}, getting {ret}")
+		_logger.debug(f"Absifying {filename=}, geting {ret}")
 		return ret
 
 	def get_out_dir_path(self) -> pathlib.Path:
@@ -115,8 +132,8 @@ class ReducedModelParams:
 	x_max: float = 20
 	y_min: float = -10
 	y_max: float = 10
-	z_min: float = 0
-	z_max: float = 5
+	z_min: float = 5
+	z_max: float = 6.5
 	w_log_min: float = -5
 	w_log_max: float = 1
 	count: int = 1
