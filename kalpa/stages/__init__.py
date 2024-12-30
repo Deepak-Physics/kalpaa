@@ -35,10 +35,9 @@ class Runner:
 
 			start = int(self.config.general_config.skip_to_stage)
 			_logger.info(f"Received instruction to start at stage {start + 1}")
-			for i, stage in enumerate(stages[start: 4]):
+			for i, stage in enumerate(stages[start:4]):
 				_logger.info(f"*** Running stage {i + start + 1}")
 				stage.run()
-
 
 		else:
 			# standard run, can keep old
@@ -74,7 +73,8 @@ def parse_args():
 	)
 
 	parser.add_argument(
-		"-s", "--skip-to-stage",
+		"-s",
+		"--skip-to-stage",
 		type=int,
 		help="Skip to stage, if provided. 1 means stages 1-4 will run, 4 means only stage 4 will run.",
 		default=None,
@@ -91,7 +91,6 @@ def main():
 		# kalpa.TantriConfig(1234, 50, 0.0005, 10000),
 	]
 
-
 	override_config = {
 		# "test1": [
 		# 	tantri.dipoles.types.DipoleTO(
@@ -102,38 +101,28 @@ def main():
 		# ],
 		"two_dipole_connors_geom": [
 			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]),
-				numpy.array([-2, -2, 5.75]),
-				0.0005
+				numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.0005
 			),
 			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]),
-				numpy.array([6, 2, 5.75]),
-				0.05
-			)
+				numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.05
+			),
 		],
 		"two_dipole_connors_geom_omegaswap": [
 			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]),
-				numpy.array([-2, -2, 5.75]),
-				0.05
+				numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.05
 			),
 			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]),
-				numpy.array([6, 2, 5.75]),
-				0.0005
-			)
-		]
+				numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.0005
+			),
+		],
 	}
 
 	generation_config = kalpa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[3, 31],
 		num_replicas=5,
-
 		# let's test this out
 		# override_dipole_configs=override_config,
-
 		orientations=[tantri.dipoles.types.Orientation.Z],
 		num_bin_time_series=25,
 	)
@@ -150,13 +139,12 @@ def main():
 		else:
 			skip = kalpa.config.SkipToStage(args.skip_to_stage - 1)
 	else:
-			skip = None
-
+		skip = None
 
 	general_config = kalpa.GeneralConfig(
 		measurement_type=kalpa.MeasurementTypeEnum.POTENTIAL,
 		out_dir_name=str(root / "out"),
-		skip_to_stage=skip
+		skip_to_stage=skip,
 	)
 
 	# kalpa.GeneralConfig

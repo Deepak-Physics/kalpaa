@@ -216,7 +216,10 @@ class Stage02Runner:
 		_logger.info(f"{deepdog_config=}")
 
 		stdev_cost_function_filters = [
-			b.stdev_cost_function_filter(dot_names, cost, self.config.deepdog_config.use_log_noise) for b in binned_datas
+			b.stdev_cost_function_filter(
+				dot_names, cost, self.config.deepdog_config.use_log_noise
+			)
+			for b in binned_datas
 		]
 
 		_logger.debug(f"{stdev_cost_function_filters=}")

@@ -145,7 +145,6 @@ class Stage04Runner:
 				out_list.append(row)
 			return out_list
 
-
 	def run(self):
 		megamerged_path = (
 			self.config.get_out_dir_path() / self.config.general_config.mega_merged_name
@@ -156,29 +155,31 @@ class Stage04Runner:
 			writer = csv.DictWriter(outfile, MERGED_OUT_FIELDNAMES)
 			writer.writeheader()
 
-
 			if self.config.generation_config.override_dipole_configs is None:
 
 				for count in self.config.generation_config.counts:
 					for orientation in self.config.generation_config.orientations:
-						for replica in range(self.config.generation_config.num_replicas):
+						for replica in range(
+							self.config.generation_config.num_replicas
+						):
 							_logger.info(f"Reading {count=} {orientation=} {replica=}")
 							rows = self.read_merged_coalesced_csv(
 								orientation, count, replica
 							)
 							for row in rows:
 								writer.writerow(row)
-			
+
 			else:
-				_logger.debug(f"We had overridden dipole config, using override {self.config.generation_config.override_dipole_configs}")
-				for override_name in self.config.generation_config.override_dipole_configs.keys():
+				_logger.debug(
+					f"We had overridden dipole config, using override {self.config.generation_config.override_dipole_configs}"
+				)
+				for (
+					override_name
+				) in self.config.generation_config.override_dipole_configs.keys():
 					_logger.info(f"Working for subdir {override_name}")
-					rows = self.read_merged_coalesced_csv_override(
-						override_name
-					)
+					rows = self.read_merged_coalesced_csv_override(override_name)
 					for row in rows:
 						writer.writerow(row)
-
 
 		# merge with inference
 
@@ -204,7 +205,9 @@ class Stage04Runner:
 					/ self.config.general_config.mega_merged_inferenced_name
 				)
 				with inferenced_path.open(mode="w", newline="") as outfile:
-					writer = csv.DictWriter(outfile, fieldnames=INFERENCED_OUT_FIELDNAMES)
+					writer = csv.DictWriter(
+						outfile, fieldnames=INFERENCED_OUT_FIELDNAMES
+					)
 					writer.writeheader()
 					for val in coalesced.values():
 						for dots in val.values():
@@ -212,7 +215,10 @@ class Stage04Runner:
 								for row in generation.values():
 									writer.writerow(row)
 		else:
-			_logger.info("skipping inference metamerge, overridden dipole config specified")
+			_logger.info(
+				"skipping inference metamerge, overridden dipole config specified"
+			)
+
 
 def parse_args():
 

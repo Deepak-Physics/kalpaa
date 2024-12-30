@@ -79,7 +79,7 @@ class Coalescer:
 			val["coalesced_prob"] = val["prob"]
 
 		if self.num_replicas > 1:
-			for gen in range(1, self.num_replicas): 
+			for gen in range(1, self.num_replicas):
 				_logger.info(f"Going through generation {gen}")
 
 				generation_weight = sum(
@@ -93,10 +93,9 @@ class Coalescer:
 				for model_key, val in subdict[str(gen)].items():
 					val["coalesced_prob"] = (
 						float(val["prob"])
-						* float(subdict[str(gen-1)][model_key]["coalesced_prob"])
+						* float(subdict[str(gen - 1)][model_key]["coalesced_prob"])
 						/ generation_weight
 					)
-
 
 	def coalesce_all(self):
 		for actual_key in self.actual_dict.keys():

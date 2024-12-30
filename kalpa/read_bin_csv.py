@@ -70,7 +70,10 @@ class StDevUsingCostFunction:
 
 		self.use_log_noise = log_noise
 		self.log_actual = numpy.log(self.actual_measurement_array)
-		self.log_denom2 = (numpy.log(self.actual_stdev_array + self.actual_measurement_array) - numpy.log(self.actual_measurement_array))**2
+		self.log_denom2 = (
+			numpy.log(self.actual_stdev_array + self.actual_measurement_array)
+			- numpy.log(self.actual_measurement_array)
+		) ** 2
 		# if self.use_log_noise:
 		# 	_logger.debug("remove these debugs later")
 		# 	_logger.debug(self.actual_measurement_array)
@@ -89,9 +92,11 @@ class StDevUsingCostFunction:
 			)
 
 		if self.use_log_noise:
-			diffs = ((numpy.log(vals) - self.log_actual) **2) / self.log_denom2
+			diffs = ((numpy.log(vals) - self.log_actual) ** 2) / self.log_denom2
 		else:
-			diffs = ((vals - self.actual_measurement_array) ** 2) / self.actual_stdev_array2
+			diffs = (
+				(vals - self.actual_measurement_array) ** 2
+			) / self.actual_stdev_array2
 
 		return numpy.sqrt(diffs.mean(axis=-1))
 

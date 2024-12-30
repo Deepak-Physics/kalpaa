@@ -14,6 +14,7 @@ class MeasurementTypeEnum(Enum):
 	POTENTIAL = "electric-potential"
 	X_ELECTRIC_FIELD = "x-electric-field"
 
+
 class SkipToStage(IntEnum):
 	# shouldn't need this lol
 	STAGE_01 = 0
@@ -30,7 +31,9 @@ class GeneralConfig:
 	dots_json_name: str = "dots.json"
 	indexes_json_name: str = "indexes.json"
 	out_dir_name: str = "out"
-	log_pattern: str = "%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s"
+	log_pattern: str = (
+		"%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s"
+	)
 	measurement_type: MeasurementTypeEnum = MeasurementTypeEnum.X_ELECTRIC_FIELD
 	root_directory: pathlib.Path = pathlib.Path.cwd()
 
@@ -64,13 +67,13 @@ class GenerationConfig:
 	num_replicas: int = 3
 
 	# the above three can be overrided with manually specified configurations
-	override_dipole_configs: typing.Optional[typing.Mapping[str, typing.Sequence[tantri.dipoles.types.DipoleTO]]] = None
+	override_dipole_configs: typing.Optional[
+		typing.Mapping[str, typing.Sequence[tantri.dipoles.types.DipoleTO]]
+	] = None
 
 	tantri_configs: typing.Sequence[TantriConfig] = field(
 		default_factory=lambda: [TantriConfig()]
 	)
-
-
 
 	num_bin_time_series: int = 25
 	bin_log_width: float = 0.25
