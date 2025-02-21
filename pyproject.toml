@@ -18,6 +18,9 @@ black = "^24.8.0"
 flake8 = "^4.0.1"
 mypy = ">=1.14"
 pytest = ">=6"
+pytest-cov = "^4.1.0"
+syrupy = "^4.0.8"
+
 
 [build-system]
 requires = ["poetry-core"]
@@ -32,6 +35,8 @@ kalpaa = "kalpaa.stages:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--junitxml pytest.xml --cov deepdog --cov-report=xml:coverage.xml --cov-report=html"
+junit_family = "xunit1"
 
 [tool.mypy]
 plugins = "numpy.typing.mypy_plugin"
