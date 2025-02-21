@@ -35,7 +35,7 @@ kalpaa = "kalpaa.stages:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--junitxml pytest.xml --cov deepdog --cov-report=xml:coverage.xml --cov-report=html"
+addopts = "--junitxml pytest.xml --cov kalpaa --cov-report=xml:coverage.xml --cov-report=html"
 junit_family = "xunit1"
 
 [tool.mypy]
