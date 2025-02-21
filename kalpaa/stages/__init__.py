@@ -12,7 +12,7 @@ import kalpaa.config
 import argparse
 
 # try not to use this out side of main or when defining config stuff pls
-import numpy
+# import numpy
 
 _logger = logging.getLogger(__name__)
 
@@ -91,31 +91,31 @@ def main():
 		# kalpa.TantriConfig(1234, 50, 0.0005, 10000),
 	]
 
-	override_config = {
-		# "test1": [
-		# 	tantri.dipoles.types.DipoleTO(
-		# 		numpy.array([0, 0, 100]),
-		# 		numpy.array([-2, -2, 2.9]),
-		# 		0.0005
-		# 	)
-		# ],
-		"two_dipole_connors_geom": [
-			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.0005
-			),
-			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.05
-			),
-		],
-		"two_dipole_connors_geom_omegaswap": [
-			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.05
-			),
-			tantri.dipoles.types.DipoleTO(
-				numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.0005
-			),
-		],
-	}
+	# override_config = {
+	# 	# "test1": [
+	# 	# 	tantri.dipoles.types.DipoleTO(
+	# 	# 		numpy.array([0, 0, 100]),
+	# 	# 		numpy.array([-2, -2, 2.9]),
+	# 	# 		0.0005
+	# 	# 	)
+	# 	# ],
+	# 	"two_dipole_connors_geom": [
+	# 		tantri.dipoles.types.DipoleTO(
+	# 			numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.0005
+	# 		),
+	# 		tantri.dipoles.types.DipoleTO(
+	# 			numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.05
+	# 		),
+	# 	],
+	# 	"two_dipole_connors_geom_omegaswap": [
+	# 		tantri.dipoles.types.DipoleTO(
+	# 			numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.05
+	# 		),
+	# 		tantri.dipoles.types.DipoleTO(
+	# 			numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.0005
+	# 		),
+	# 	],
+	# }
 
 	generation_config = kalpaa.GenerationConfig(
 		tantri_configs=tantri_configs,

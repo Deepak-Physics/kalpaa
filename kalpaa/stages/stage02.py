@@ -2,34 +2,19 @@ import argparse
 import pathlib
 
 # import csv
-import numpy
 import deepdog
 import deepdog.direct_monte_carlo.compose_filter
 import deepdog.indexify
 import deepdog.direct_monte_carlo
 import logging
 
-# # import itertools
-import pdme
-
 import tantri.cli
 import tantri.cli.file_importer
 import tantri.dipoles.types
 import typing
 
-# import pdme.measurement
-#
-# # import random
-# # import sys
-# # import re
-# # import math
-# # import os
 import json
 
-# # from dataclasses import dataclass
-#
-#
-# folder in curr dir
 import kalpaa
 import kalpaa.common
 

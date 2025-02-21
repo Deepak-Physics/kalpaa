@@ -1,8 +1,6 @@
 import argparse
 import pathlib
 
-# import csv
-import numpy
 import csv
 import deepdog
 import deepdog.cli.probs
@@ -13,7 +11,6 @@ import deepdog.direct_monte_carlo
 import logging
 
 # # import itertools
-import pdme
 
 import kalpaa.stages
 import kalpaa.stages.stage03_1

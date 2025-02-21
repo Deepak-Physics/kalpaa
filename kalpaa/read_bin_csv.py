@@ -9,7 +9,8 @@ import csv
 import deepdog.direct_monte_carlo.dmc_filters
 import deepdog.direct_monte_carlo.compose_filter
 import deepdog.direct_monte_carlo.cost_function_filter
-import tantri.cli
+
+# import tantri.cli
 
 import pdme
 import pdme.util.fast_v_calc
@@ -257,7 +258,7 @@ class BinnedData:
 		self, dot_names: typing.Sequence[str]
 	) -> typing.Sequence[Measurement]:
 		_logger.debug(f"Constructing measurements for dots {dot_names=}")
-		ret = []
+		ret: typing.List[Measurement] = []
 		for dot_name in dot_names:
 			ret.extend(self._dot_to_measurement(dot_name))
 		return ret

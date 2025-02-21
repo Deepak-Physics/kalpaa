@@ -36,7 +36,7 @@ class Coalescer:
 	def __init__(self, rows, num_replicas: int):
 		self.rows = rows
 		# sort into actuals, then dots, then probs
-		self.actual_dict = {}
+		self.actual_dict: dict = {}
 		for row in self.rows:
 			keys = Keys(row).all_keys()
 			_logger.debug(keys)

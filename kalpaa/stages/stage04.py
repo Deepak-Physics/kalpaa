@@ -68,17 +68,17 @@ INFERENCED_OUT_FIELDNAMES = [
 
 
 def is_actual(row, actual_normal_orientation, actual_count):
-	_logger.debug(f"Check orientations")
+	_logger.debug("Check orientations")
 	row_or = row["orientation"]
 	_logger.debug(f"row: {row_or}, actual: {actual_normal_orientation}")
 	is_or = row_or == actual_normal_orientation
 
-	_logger.debug(f"Check counts")
+	_logger.debug("Check counts")
 	row_count = row["avg_filled"]
 	_logger.debug(f"row: {row_count}, actual: {actual_count}")
 	is_count = int(row_count) == int(actual_count)
 
-	_logger.debug(f"Check magnitude")
+	_logger.debug("Check magnitude")
 	row_logmag = row["log_magnitude"]
 	# TODO hardcoding
 	is_mag = int(row_logmag) == 2

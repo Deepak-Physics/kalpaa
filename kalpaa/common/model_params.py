@@ -1,16 +1,15 @@
-import dataclasses
-import typing
 import logging
 from tantri.dipoles.types import Orientation
 import kalpaa.config
 
-_logger = logging.getLogger(__name__)
 
 from pdme.model import (
 	LogSpacedRandomCountMultipleDipoleFixedMagnitudeModel,
 	LogSpacedRandomCountMultipleDipoleFixedMagnitudeXYModel,
 	LogSpacedRandomCountMultipleDipoleFixedMagnitudeFixedOrientationModel,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 def long_orientation_name(orientation: Orientation) -> str:

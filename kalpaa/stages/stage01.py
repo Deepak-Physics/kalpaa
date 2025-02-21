@@ -1,7 +1,6 @@
 #! /usr/bin/env poetry run python
 
 import json
-import pathlib
 import argparse
 import logging
 import kalpaa

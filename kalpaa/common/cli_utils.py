@@ -9,6 +9,7 @@ def set_up_logging(
 	log_file: typing.Optional[str],
 	create_logfile_parents: bool = True,
 ):
+	handlers: typing.List[logging.Handler]
 	if log_file is None:
 		handlers = [
 			logging.StreamHandler(),
