@@ -1,13 +1,13 @@
 import pathlib
 import logging
 
-import kalpa.stages.stage01
-import kalpa.stages.stage02
-import kalpa.stages.stage03
-import kalpa.stages.stage04
-import kalpa.common
+import kalpaa.stages.stage01
+import kalpaa.stages.stage02
+import kalpaa.stages.stage03
+import kalpaa.stages.stage04
+import kalpaa.common
 import tantri.dipoles.types
-import kalpa.config
+import kalpaa.config
 
 import argparse
 
@@ -18,7 +18,7 @@ _logger = logging.getLogger(__name__)
 
 
 class Runner:
-	def __init__(self, config: kalpa.Config):
+	def __init__(self, config: kalpaa.Config):
 		self.config = config
 		_logger.info(f"Initialising runner with {config=}")
 
@@ -26,10 +26,10 @@ class Runner:
 
 		if self.config.general_config.skip_to_stage is not None:
 
-			stage01 = kalpa.stages.stage01.Stage01Runner(self.config)
-			stage02 = kalpa.stages.stage02.Stage02Runner(self.config)
-			stage03 = kalpa.stages.stage03.Stage03Runner(self.config)
-			stage04 = kalpa.stages.stage04.Stage04Runner(self.config)
+			stage01 = kalpaa.stages.stage01.Stage01Runner(self.config)
+			stage02 = kalpaa.stages.stage02.Stage02Runner(self.config)
+			stage03 = kalpaa.stages.stage03.Stage03Runner(self.config)
+			stage04 = kalpaa.stages.stage04.Stage04Runner(self.config)
 
 			stages = [stage01, stage02, stage03, stage04]
 
@@ -43,19 +43,19 @@ class Runner:
 			# standard run, can keep old
 
 			_logger.info("*** Beginning Stage 01 ***")
-			stage01 = kalpa.stages.stage01.Stage01Runner(self.config)
+			stage01 = kalpaa.stages.stage01.Stage01Runner(self.config)
 			stage01.run()
 
 			_logger.info("*** Beginning Stage 02 ***")
-			stage02 = kalpa.stages.stage02.Stage02Runner(self.config)
+			stage02 = kalpaa.stages.stage02.Stage02Runner(self.config)
 			stage02.run()
 
 			_logger.info("*** Beginning Stage 03 ***")
-			stage03 = kalpa.stages.stage03.Stage03Runner(self.config)
+			stage03 = kalpaa.stages.stage03.Stage03Runner(self.config)
 			stage03.run()
 
 			_logger.info("*** Beginning Stage 04 ***")
-			stage04 = kalpa.stages.stage04.Stage04Runner(self.config)
+			stage04 = kalpaa.stages.stage04.Stage04Runner(self.config)
 			stage04.run()
 
 
@@ -87,7 +87,7 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		kalpa.TantriConfig(123456, 50, 0.5, 100000),
+		kalpaa.TantriConfig(123456, 50, 0.5, 100000),
 		# kalpa.TantriConfig(1234, 50, 0.0005, 10000),
 	]
 
@@ -117,7 +117,7 @@ def main():
 		],
 	}
 
-	generation_config = kalpa.GenerationConfig(
+	generation_config = kalpaa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[3, 31],
 		num_replicas=5,
@@ -137,32 +137,32 @@ def main():
 		if args.skip_to_stage not in [1, 2, 3, 4]:
 			raise ValueError(f"There is no stage {args.skip_to_stage}")
 		else:
-			skip = kalpa.config.SkipToStage(args.skip_to_stage - 1)
+			skip = kalpaa.config.SkipToStage(args.skip_to_stage - 1)
 	else:
 		skip = None
 
-	general_config = kalpa.GeneralConfig(
-		measurement_type=kalpa.MeasurementTypeEnum.POTENTIAL,
+	general_config = kalpaa.GeneralConfig(
+		measurement_type=kalpaa.MeasurementTypeEnum.POTENTIAL,
 		out_dir_name=str(root / "out"),
 		skip_to_stage=skip,
 	)
 
 	# kalpa.GeneralConfig
 
-	deepdog_config = kalpa.DeepdogConfig(
+	deepdog_config = kalpaa.DeepdogConfig(
 		costs_to_try=[2, 1],
 		max_monte_carlo_cycles_steps=20,
 		target_success=200,
 		use_log_noise=True,
 	)
 
-	config = kalpa.Config(
+	config = kalpaa.Config(
 		generation_config=generation_config,
 		general_config=general_config,
 		deepdog_config=deepdog_config,
 	)
 
-	kalpa.common.set_up_logging(config, str(root / f"logs/{root}.log"))
+	kalpaa.common.set_up_logging(config, str(root / f"logs/{root}.log"))
 
 	_logger.info(f"Got {config=}")
 	runner = Runner(config)

@@ -1,9 +1,9 @@
-# 
+# kalpaa
 
 Need to have a dots.json, indexes.json, the other jsons get generated.
 
 
-# soucres of truth
+# sources of truth
 dots.json
 indexes.json
 

@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "kalpa"
+name = "kalpaa"
 version = "0.0.1"
 description = "Groups up and runs full run."
 authors = ["Deepak Mallubhotla <dmallubhotla+github@gmail.com>"]
@@ -21,8 +21,8 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
-stage01 = "kalpa.stages.stage01:main"
-stage02 = "kalpa.stages.stage02:main"
-stage03 = "kalpa.stages.stage03:main"
-stage04 = "kalpa.stages.stage04:main"
-kalpa = "kalpa.stages:main"
+stage01 = "kalpaa.stages.stage01:main"
+stage02 = "kalpaa.stages.stage02:main"
+stage03 = "kalpaa.stages.stage03:main"
+stage04 = "kalpaa.stages.stage04:main"
+kalpaa = "kalpaa.stages:main"

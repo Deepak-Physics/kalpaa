@@ -30,8 +30,8 @@ import json
 #
 #
 # folder in curr dir
-import kalpa
-import kalpa.common
+import kalpaa
+import kalpaa.common
 
 
 _logger = logging.getLogger(__name__)
@@ -74,7 +74,7 @@ def enumify_orientation_string(
 
 
 class Stage02Runner:
-	def __init__(self, config: kalpa.Config):
+	def __init__(self, config: kalpaa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage02 runner with {config=}")
 
@@ -106,7 +106,7 @@ class Stage02Runner:
 			return ["dot1", "dot2", current_dot]
 
 	def run_in_subdir(self, subdir: pathlib.Path):
-		with kalpa.common.new_cd(subdir):
+		with kalpaa.common.new_cd(subdir):
 			_logger.debug(f"Running inside {subdir=}")
 
 			# TODO hardcoding that we're executing every job index.
@@ -153,10 +153,10 @@ class Stage02Runner:
 		)
 		num_tantri_configs = len(self.config.generation_config.tantri_configs)
 		binned_datas = [
-			kalpa.read_dots_and_binned(
+			kalpaa.read_dots_and_binned(
 				self.config.get_dots_json_path(),
 				pathlib.Path("..")
-				/ kalpa.common.tantri_binned_output_name(tantri_index),
+				/ kalpaa.common.tantri_binned_output_name(tantri_index),
 			)
 			for tantri_index in range(num_tantri_configs)
 		]
@@ -192,11 +192,11 @@ class Stage02Runner:
 
 		mccount, mccountcycles = occupancies_dict[avg_filled]
 
-		model_params = kalpa.ReducedModelParams(
+		model_params = kalpaa.ReducedModelParams(
 			count=avg_filled, log_magnitude=log_magnitude, orientation=orientation
 		)
 
-		models.append(kalpa.get_model(model_params))
+		models.append(kalpaa.get_model(model_params))
 
 		_logger.info(f"have {len(models)} models to look at")
 		if len(models) == 1:
@@ -268,14 +268,14 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		kalpa.TantriConfig(31415, 100, 5, 100000),
-		kalpa.TantriConfig(314, 100, 0.00005, 100000),
+		kalpaa.TantriConfig(31415, 100, 5, 100000),
+		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = kalpa.GenerationConfig(tantri_configs=tantri_configs)
+	generation_config = kalpaa.GenerationConfig(tantri_configs=tantri_configs)
 
-	config = kalpa.Config(generation_config=generation_config)
+	config = kalpaa.Config(generation_config=generation_config)
 
-	kalpa.common.set_up_logging(config, args.log_file)
+	kalpaa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

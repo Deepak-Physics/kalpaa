@@ -2,7 +2,7 @@ import dataclasses
 import typing
 import logging
 from tantri.dipoles.types import Orientation
-import kalpa.config
+import kalpaa.config
 
 _logger = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ def _fixed_z_model_func(
 	)
 
 
-def get_model(params: kalpa.config.ReducedModelParams):
+def get_model(params: kalpaa.config.ReducedModelParams):
 	model_funcs = {
 		Orientation.Z: _fixed_z_model_func,
 		Orientation.RANDOM: LogSpacedRandomCountMultipleDipoleFixedMagnitudeModel,

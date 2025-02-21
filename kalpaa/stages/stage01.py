@@ -4,8 +4,8 @@ import json
 import pathlib
 import argparse
 import logging
-import kalpa
-import kalpa.common
+import kalpaa
+import kalpaa.common
 import tantri.cli
 import tantri.cli.input_files
 import tantri.cli.input_files.write_dipoles
@@ -81,7 +81,7 @@ _logger = logging.getLogger(__name__)
 
 
 class Stage01Runner:
-	def __init__(self, config: kalpa.Config):
+	def __init__(self, config: kalpaa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage01 runner with {config=}")
 
@@ -103,7 +103,7 @@ class Stage01Runner:
 		dipoles_json = directory / "dipoles.json"
 
 		with open(config_json, "w") as conf_file:
-			params = kalpa.ReducedModelParams(
+			params = kalpaa.ReducedModelParams(
 				count=count, orientation=tantri.dipoles.types.Orientation(orientation)
 			)
 			_logger.debug(f"Got params {params=}")
@@ -116,8 +116,8 @@ class Stage01Runner:
 		for tantri_index, tantri_config in enumerate(
 			self.config.generation_config.tantri_configs
 		):
-			output_csv = directory / kalpa.common.tantri_full_output_name(tantri_index)
-			binned_csv = directory / kalpa.common.tantri_binned_output_name(
+			output_csv = directory / kalpaa.common.tantri_full_output_name(tantri_index)
+			binned_csv = directory / kalpaa.common.tantri_binned_output_name(
 				tantri_index
 			)
 			tantri.cli._write_apsd(
@@ -189,8 +189,8 @@ class Stage01Runner:
 		for tantri_index, tantri_config in enumerate(
 			self.config.generation_config.tantri_configs
 		):
-			output_csv = directory / kalpa.common.tantri_full_output_name(tantri_index)
-			binned_csv = directory / kalpa.common.tantri_binned_output_name(
+			output_csv = directory / kalpaa.common.tantri_full_output_name(tantri_index)
+			binned_csv = directory / kalpaa.common.tantri_binned_output_name(
 				tantri_index
 			)
 			tantri.cli._write_apsd(
@@ -281,19 +281,19 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		kalpa.TantriConfig(31415, 100, 5, 100000),
-		kalpa.TantriConfig(314, 100, 0.00005, 100000),
+		kalpaa.TantriConfig(31415, 100, 5, 100000),
+		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = kalpa.GenerationConfig(
+	generation_config = kalpaa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[1],
 		num_replicas=3,
 		orientations=[tantri.dipoles.types.Orientation.Z],
 	)
 
-	config = kalpa.Config(generation_config=generation_config)
+	config = kalpaa.Config(generation_config=generation_config)
 
-	kalpa.common.set_up_logging(config, args.log_file)
+	kalpaa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

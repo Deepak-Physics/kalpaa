@@ -2,9 +2,9 @@ import typing
 import logging
 import argparse
 import csv
-import kalpa
-import kalpa.common
-import kalpa.inference_coalesce
+import kalpaa
+import kalpaa.common
+import kalpaa.inference_coalesce
 import tantri.dipoles.types
 
 _logger = logging.getLogger(__name__)
@@ -93,7 +93,7 @@ def is_actual(row, actual_normal_orientation, actual_count):
 
 
 class Stage04Runner:
-	def __init__(self, config: kalpa.Config):
+	def __init__(self, config: kalpaa.Config):
 		self.config = config
 		_logger.info(f"Initialising Stage04 runner with {config=}")
 
@@ -104,8 +104,8 @@ class Stage04Runner:
 		subdir_path = self.config.get_out_dir_path() / subdir_name
 		csv_path = (
 			subdir_path
-			/ kalpa.common.sorted_bayesruns_name()
-			/ kalpa.common.merged_coalesced_name()
+			/ kalpaa.common.sorted_bayesruns_name()
+			/ kalpaa.common.merged_coalesced_name()
 		)
 		_logger.debug(f"Reading {csv_path=}")
 		with csv_path.open(mode="r", newline="") as csvfile:
@@ -126,8 +126,8 @@ class Stage04Runner:
 		subdir_path = self.config.get_out_dir_path() / subdir_name
 		csv_path = (
 			subdir_path
-			/ kalpa.common.sorted_bayesruns_name()
-			/ kalpa.common.merged_coalesced_name()
+			/ kalpaa.common.sorted_bayesruns_name()
+			/ kalpaa.common.merged_coalesced_name()
 		)
 		_logger.debug(f"Reading {csv_path=}")
 		with csv_path.open(mode="r", newline="") as csvfile:
@@ -191,7 +191,7 @@ class Stage04Runner:
 				megamerged_reader = csv.DictReader(infile)
 				rows = [row for row in megamerged_reader]
 				_logger.debug(rows[0])
-				coalescer = kalpa.inference_coalesce.Coalescer(
+				coalescer = kalpaa.inference_coalesce.Coalescer(
 					rows, num_replicas=self.config.generation_config.num_replicas
 				)
 				_logger.info(coalescer.actual_dict.keys())
@@ -240,19 +240,19 @@ def main():
 	args = parse_args()
 
 	tantri_configs = [
-		kalpa.TantriConfig(31415, 100, 5, 100000),
-		kalpa.TantriConfig(314, 100, 0.00005, 100000),
+		kalpaa.TantriConfig(31415, 100, 5, 100000),
+		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
 	]
-	generation_config = kalpa.GenerationConfig(
+	generation_config = kalpaa.GenerationConfig(
 		tantri_configs=tantri_configs,
 		counts=[1],
 		num_replicas=3,
 		orientations=[tantri.dipoles.types.Orientation.Z],
 	)
 
-	config = kalpa.Config(generation_config=generation_config)
+	config = kalpaa.Config(generation_config=generation_config)
 
-	kalpa.common.set_up_logging(config, args.log_file)
+	kalpaa.common.set_up_logging(config, args.log_file)
 
 	_logger.info("Generating our data, for the following iterations")
 

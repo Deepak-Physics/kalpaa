@@ -17,22 +17,22 @@ checknix:
 		echo "Using poetry as runner, no nix detected."
 	fi
 
-# # run all tests
-# test: fmt
-# 	#!/usr/bin/env bash
-# 	set -euxo pipefail
+# run all tests
+test: fmt
+	#!/usr/bin/env bash
+	set -euxo pipefail
 	
-# 	if [[ "${DO_NIX_CUSTOM:=0}" -eq 1 ]]; then
-# 		echo "testing, using nix..."
-# 		flake8 deepdog tests
-# 		mypy deepdog
-# 		pytest
-# 	else
-# 		echo "testing..."
-# 		poetry run flake8 deepdog tests
-# 		poetry run mypy deepdog
-# 		poetry run pytest
-# 	fi
+	if [[ "${DO_NIX_CUSTOM:=0}" -eq 1 ]]; then
+		echo "testing, using nix..."
+		flake8 kalpaa tests
+		mypy kalpaa
+		pytest
+	else
+		echo "testing..."
+		poetry run flake8 kalpaa tests
+		poetry run mypy kalpaa
+		poetry run pytest
+	fi
 
 # format code
 fmt:
@@ -43,9 +43,9 @@ fmt:
 	else
 		poetry run black .
 	fi
-	find kalpa -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
+	find kalpaa -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 	# find bin -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
-	# find tests -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
+	find tests -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 
 # release the app, checking that our working tree is clean and ready for release, optionally takes target version
 # release version="":

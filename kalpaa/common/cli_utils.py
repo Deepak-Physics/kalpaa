@@ -1,11 +1,11 @@
 import pathlib
 import logging
-import kalpa.config
+import kalpaa.config
 import typing
 
 
 def set_up_logging(
-	config: kalpa.config.Config,
+	config: kalpaa.config.Config,
 	log_file: typing.Optional[str],
 	create_logfile_parents: bool = True,
 ):
