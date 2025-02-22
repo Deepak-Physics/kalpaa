@@ -73,7 +73,6 @@ def parse_args():
 		default=None,
 	)
 
-
 	parser.add_argument(
 		"-d",
 		"--directory-label",
@@ -123,15 +122,25 @@ def main():
 
 	_logger.info(skip)
 
-	kalpaa.common.set_up_logging(config, str(root / f"logs/kalpaa.log"))
+	kalpaa.common.set_up_logging(config, str(root / f"logs/kalpaa_{label}.log"))
 
-	_logger.info(f"Root dir is {root}, copying over {config.general_config.indexes_json_name}, {config.general_config.dots_json_name} and {args.config_file}")
-	for file in [config.general_config.indexes_json_name, config.general_config.dots_json_name, args.config_file]:
+	_logger.info(
+		f"Root dir is {root}, copying over {config.general_config.indexes_json_name}, {config.general_config.dots_json_name} and {args.config_file}"
+	)
+	for file in [
+		config.general_config.indexes_json_name,
+		config.general_config.dots_json_name,
+		args.config_file,
+	]:
 		_logger.info(f"Copying {file} to {root}")
 		(root / file).write_text((pathlib.Path.cwd() / file).read_text())
 
-
-	overridden_config = dataclasses.replace(config, general_config=dataclasses.replace(config.general_config, root_directory=root.resolve(), skip_to_stage=skip))
+	overridden_config = dataclasses.replace(
+		config,
+		general_config=dataclasses.replace(
+			config.general_config, root_directory=root.resolve(), skip_to_stage=skip
+		),
+	)
 
 	_logger.info(f"Got {config=}")
 	runner = Runner(overridden_config)

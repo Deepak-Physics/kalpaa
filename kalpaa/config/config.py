@@ -100,7 +100,9 @@ class Config:
 
 	def absify(self, filename: str) -> pathlib.Path:
 		ret = (self.general_config.root_directory / filename).resolve()
-		_logger.debug(f"Absifying {filename=}, for root directory {self.general_config.root_directory}, geting {ret}")
+		_logger.debug(
+			f"Absifying {filename=}, for root directory {self.general_config.root_directory}, geting {ret}"
+		)
 		return ret
 
 	def get_out_dir_path(self) -> pathlib.Path:
