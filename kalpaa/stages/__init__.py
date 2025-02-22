@@ -1,12 +1,13 @@
 import pathlib
 import logging
 
+import dataclasses
+
 import kalpaa.stages.stage01
 import kalpaa.stages.stage02
 import kalpaa.stages.stage03
 import kalpaa.stages.stage04
 import kalpaa.common
-import tantri.dipoles.types
 import kalpaa.config
 
 import argparse
@@ -72,6 +73,22 @@ def parse_args():
 		default=None,
 	)
 
+
+	parser.add_argument(
+		"-d",
+		"--directory-label",
+		type=str,
+		help="Label for directory to put files in within root",
+		default="output1",
+	)
+
+	parser.add_argument(
+		"--config-file",
+		type=str,
+		help="kalpaa.toml file to use for configuration",
+		default="kalpaa.toml",
+	)
+
 	parser.add_argument(
 		"-s",
 		"--skip-to-stage",
@@ -86,52 +103,15 @@ def parse_args():
 def main():
 	args = parse_args()
 
-	tantri_configs = [
-		kalpaa.TantriConfig(123456, 50, 0.5, 100000),
-		# kalpa.TantriConfig(1234, 50, 0.0005, 10000),
-	]
-
-	# override_config = {
-	# 	# "test1": [
-	# 	# 	tantri.dipoles.types.DipoleTO(
-	# 	# 		numpy.array([0, 0, 100]),
-	# 	# 		numpy.array([-2, -2, 2.9]),
-	# 	# 		0.0005
-	# 	# 	)
-	# 	# ],
-	# 	"two_dipole_connors_geom": [
-	# 		tantri.dipoles.types.DipoleTO(
-	# 			numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.0005
-	# 		),
-	# 		tantri.dipoles.types.DipoleTO(
-	# 			numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.05
-	# 		),
-	# 	],
-	# 	"two_dipole_connors_geom_omegaswap": [
-	# 		tantri.dipoles.types.DipoleTO(
-	# 			numpy.array([0, 0, 100]), numpy.array([-2, -2, 5.75]), 0.05
-	# 		),
-	# 		tantri.dipoles.types.DipoleTO(
-	# 			numpy.array([0, 0, 100]), numpy.array([6, 2, 5.75]), 0.0005
-	# 		),
-	# 	],
-	# }
-
-	generation_config = kalpaa.GenerationConfig(
-		tantri_configs=tantri_configs,
-		counts=[3, 31],
-		num_replicas=5,
-		# let's test this out
-		# override_dipole_configs=override_config,
-		orientations=[tantri.dipoles.types.Orientation.Z],
-		num_bin_time_series=25,
-	)
+	config = kalpaa.config.read_config(pathlib.Path(args.config_file))
+	label = args.directory_label
 
 	if args.override_root is None:
 		_logger.info("root dir not given")
-		root = pathlib.Path("plots0")
+		# root = pathlib.Path("hardcodedoutplace")
+		root = config.general_config.root_directory / label
 	else:
-		root = pathlib.Path(args.override_root)
+		root = pathlib.Path(args.override_root) / label
 
 	if args.skip_to_stage is not None:
 		if args.skip_to_stage not in [1, 2, 3, 4]:
@@ -141,31 +121,20 @@ def main():
 	else:
 		skip = None
 
-	general_config = kalpaa.GeneralConfig(
-		measurement_type=kalpaa.MeasurementTypeEnum.POTENTIAL,
-		out_dir_name=str(root / "out"),
-		skip_to_stage=skip,
-	)
+	_logger.info(skip)
 
-	# kalpa.GeneralConfig
+	kalpaa.common.set_up_logging(config, str(root / f"logs/kalpaa.log"))
 
-	deepdog_config = kalpaa.DeepdogConfig(
-		costs_to_try=[2, 1],
-		max_monte_carlo_cycles_steps=20,
-		target_success=200,
-		use_log_noise=True,
-	)
+	_logger.info(f"Root dir is {root}, copying over {config.general_config.indexes_json_name}, {config.general_config.dots_json_name} and {args.config_file}")
+	for file in [config.general_config.indexes_json_name, config.general_config.dots_json_name, args.config_file]:
+		_logger.info(f"Copying {file} to {root}")
+		(root / file).write_text((pathlib.Path.cwd() / file).read_text())
 
-	config = kalpaa.Config(
-		generation_config=generation_config,
-		general_config=general_config,
-		deepdog_config=deepdog_config,
-	)
 
-	kalpaa.common.set_up_logging(config, str(root / f"logs/{root}.log"))
+	overridden_config = dataclasses.replace(config, general_config=dataclasses.replace(config.general_config, root_directory=root.resolve(), skip_to_stage=skip))
 
 	_logger.info(f"Got {config=}")
-	runner = Runner(config)
+	runner = Runner(overridden_config)
 	runner.run()
 
 
