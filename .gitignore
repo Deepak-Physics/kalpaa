@@ -153,3 +153,5 @@ out/
 *.xlsx
 
 kalpa.toml
+indexes.json
+dots.json
