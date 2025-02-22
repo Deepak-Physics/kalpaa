@@ -151,3 +151,5 @@ local_scripts/
 logs/
 out/
 *.xlsx
+
+kalpa.toml
