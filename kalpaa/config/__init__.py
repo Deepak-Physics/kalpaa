@@ -71,7 +71,7 @@ class GenerationConfig:
 		typing.Mapping[str, typing.Sequence[tantri.dipoles.types.DipoleTO]]
 	] = None
 
-	tantri_configs: typing.Sequence[TantriConfig] = field(
+	tantri_configs: typing.List[TantriConfig] = field(
 		default_factory=lambda: [TantriConfig()]
 	)
 

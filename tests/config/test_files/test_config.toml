@@ -1,0 +1,22 @@
+[general_config]
+dots_json_name = "test_dots.json"
+indexes_json_name = "test_indexes.json"
+out_dir_name = "test_out"
+measurement_type = "x-electric-field"
+root_directory = "test_root"
+mega_merged_name = "test_mega_merged.csv"
+mega_merged_inferenced_name = "test_mega_merged_inferenced.csv"
+skip_to_stage = 1
+
+[generation_config]
+counts = [1, 10]
+orientations = ["RANDOM", "Z", "XY"]
+num_replicas = 3
+num_bin_time_series = 25
+bin_log_width = 0.25
+
+[deepdog_config]
+costs_to_try = [10, 1, 0.1]
+target_success = 1000
+max_monte_carlo_cycles_steps = 20
+use_log_noise = false

@@ -26,3 +26,7 @@ costs
 # Procedure
 - `run.sh`
 - `clean.sh` to clean things
+
+# style
+
+Note we prefer tabs to spaces, but our autoformatter can handle that for us.
