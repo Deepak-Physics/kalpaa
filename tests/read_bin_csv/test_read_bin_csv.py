@@ -50,7 +50,7 @@ def test_parse_headers(snapshot):
 def test_binned_data_dot_measurement(snapshot):
 
 	dots_json = TEST_DATA_DIR / "dots.json"
-	csv_file = TEST_DATA_DIR / "binned_apsd_0.csv"
+	csv_file = TEST_DATA_DIR / "test_binned_apsd_V.csv"
 
 	actual_read = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, csv_file)
 
@@ -60,7 +60,7 @@ def test_binned_data_dot_measurement(snapshot):
 def test_binned_data_dot_measurement_costs(snapshot):
 
 	dots_json = TEST_DATA_DIR / "dots.json"
-	csv_file = TEST_DATA_DIR / "binned_apsd_0.csv"
+	csv_file = TEST_DATA_DIR / "test_binned_apsd_V.csv"
 
 	# it's overkill but while we have the mental model of what the input form is of these numpy arrays we should record it!
 	test_dipole_1 = [10, 20, 30, 0.4, 0.5, 0.6, 0.7]
