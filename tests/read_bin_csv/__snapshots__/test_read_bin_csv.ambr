@@ -219,6 +219,7 @@
 # name: test_parse_headers
   list([
     dict({
+      'cpsd_type': None,
       'dot_name': 'dot1',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -226,6 +227,7 @@
       'summary_stat': 'mean',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'dot1',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -233,6 +235,7 @@
       'summary_stat': 'stdev',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'dot2',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -240,6 +243,7 @@
       'summary_stat': 'mean',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'dot2',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -247,6 +251,7 @@
       'summary_stat': 'stdev',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'line',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -254,6 +259,7 @@
       'summary_stat': 'mean',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'line',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -261,6 +267,7 @@
       'summary_stat': 'stdev',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'triangle1',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -268,6 +275,7 @@
       'summary_stat': 'mean',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'triangle1',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -275,6 +283,7 @@
       'summary_stat': 'stdev',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'triangle2',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -282,6 +291,7 @@
       'summary_stat': 'mean',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'triangle2',
       'dot_name2': None,
       'measurement_type': 'V',
@@ -289,6 +299,7 @@
       'summary_stat': 'stdev',
     }),
     dict({
+      'cpsd_type': None,
       'dot_name': 'uprise1',
       'dot_name2': None,
       'measurement_type': 'V',

@@ -125,7 +125,7 @@ def _reshape_dots_dict(dots_dict: typing.Sequence[typing.Dict]) -> typing.Dict:
 
 
 BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<summary_stat>mean|stdev)\s*"
-PAIR_MEASUREMENT_BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<dot_name2>\w+)_(?P<summary_stat>mean|stdev)\s*"
+PAIR_MEASUREMENT_BINNED_HEADER_REGEX = r"\s*CPSD_(?P<cpsd_type>correlation|phase)_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<dot_name2>\w+)_(?P<summary_stat>mean|stdev)\s*"
 
 
 @dataclasses.dataclass
@@ -136,6 +136,7 @@ class ParsedBinHeader:
 	dot_name: str
 	# only used for pair measurements
 	dot_name2: typing.Optional[str] = None
+	cpsd_type: typing.Optional[str] = None
 
 
 def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
@@ -144,17 +145,27 @@ def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
 
 	Return None if the field does not match the expected format (and thus no match).
 	"""
-	match = re.match(BINNED_HEADER_REGEX, field)
-	if match is None:
+	if (match := re.match(BINNED_HEADER_REGEX, field)) is not None:
+		match_groups = match.groupdict()
+		return ParsedBinHeader(
+			original_field=field,
+			measurement_type=match_groups["measurement_type"],
+			dot_name=match_groups["dot_name"],
+			summary_stat=match_groups["summary_stat"],
+		)
+	elif (pair_match := re.match(PAIR_MEASUREMENT_BINNED_HEADER_REGEX, field)) is not None:
+		groups = pair_match.groupdict()
+		return ParsedBinHeader(
+			original_field=field,
+			measurement_type=groups["measurement_type"],
+			dot_name=groups["dot_name"],
+			dot_name2=groups["dot_name2"],
+			cpsd_type=groups["cpsd_type"],
+			summary_stat=groups["summary_stat"],
+		)
+	else:	
 		_logger.debug(f"Could not parse {field=}")
 		return None
-	match_groups = match.groupdict()
-	return ParsedBinHeader(
-		original_field=field,
-		measurement_type=match_groups["measurement_type"],
-		dot_name=match_groups["dot_name"],
-		summary_stat=match_groups["summary_stat"],
-	)
 
 
 def read_bin_csv(
