@@ -40,6 +40,10 @@ def test_parse_headers(snapshot):
 		"APSD_V_triangle2_stdev",
 		"APSD_V_uprise1_mean",
 		"This is not a valid header",
+		"CPSD_correlation_V_dot1_dot2_mean",
+		"CPSD_correlation_V_dot1_dot2_stdev",
+		"CPSD_phase_V_dot1_dot2_mean",
+		"CPSD_phase_V_dot1_dot2_stdev",
 	]
 
 	# force logger to be used for now

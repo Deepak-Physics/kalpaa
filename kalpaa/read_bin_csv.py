@@ -153,7 +153,9 @@ def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
 			dot_name=match_groups["dot_name"],
 			summary_stat=match_groups["summary_stat"],
 		)
-	elif (pair_match := re.match(PAIR_MEASUREMENT_BINNED_HEADER_REGEX, field)) is not None:
+	elif (
+		pair_match := re.match(PAIR_MEASUREMENT_BINNED_HEADER_REGEX, field)
+	) is not None:
 		groups = pair_match.groupdict()
 		return ParsedBinHeader(
 			original_field=field,
@@ -163,7 +165,7 @@ def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
 			cpsd_type=groups["cpsd_type"],
 			summary_stat=groups["summary_stat"],
 		)
-	else:	
+	else:
 		_logger.debug(f"Could not parse {field=}")
 		return None
 

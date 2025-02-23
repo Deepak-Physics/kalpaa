@@ -307,5 +307,37 @@
       'summary_stat': 'mean',
     }),
     None,
+    dict({
+      'cpsd_type': 'correlation',
+      'dot_name': 'dot1',
+      'dot_name2': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'CPSD_correlation_V_dot1_dot2_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'cpsd_type': 'correlation',
+      'dot_name': 'dot1',
+      'dot_name2': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'CPSD_correlation_V_dot1_dot2_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'cpsd_type': 'phase',
+      'dot_name': 'dot1',
+      'dot_name2': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'CPSD_phase_V_dot1_dot2_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'cpsd_type': 'phase',
+      'dot_name': 'dot1',
+      'dot_name2': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'CPSD_phase_V_dot1_dot2_stdev',
+      'summary_stat': 'stdev',
+    }),
   ])
 # ---
