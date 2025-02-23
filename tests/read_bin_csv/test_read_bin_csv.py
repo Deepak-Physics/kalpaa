@@ -3,6 +3,7 @@ import kalpaa.read_bin_csv
 import pathlib
 import dataclasses
 import logging
+import typing
 import numpy
 
 _logger = logging.getLogger(__name__)
@@ -43,7 +44,15 @@ def test_parse_headers(snapshot):
 
 	# force logger to be used for now
 	_logger.debug("parsing headers for test")
-	actual_parsed = [kalpaa.read_bin_csv._parse_bin_header(h) for h in example_headers]
+
+	def null_asdict(dataclz) -> typing.Optional[dict]:
+		if dataclz is None:
+			return None
+		return dataclasses.asdict(dataclz)
+
+	actual_parsed = [
+		null_asdict(kalpaa.read_bin_csv._parse_bin_header(h)) for h in example_headers
+	]
 	assert actual_parsed == snapshot
 
 

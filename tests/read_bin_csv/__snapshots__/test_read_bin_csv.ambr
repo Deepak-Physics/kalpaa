@@ -218,17 +218,72 @@
 # ---
 # name: test_parse_headers
   list([
-    ParsedBinHeader(original_field='APSD_V_dot1_mean', measurement_type='V', dot_name='dot1', summary_stat='mean'),
-    ParsedBinHeader(original_field='APSD_V_dot1_stdev', measurement_type='V', dot_name='dot1', summary_stat='stdev'),
-    ParsedBinHeader(original_field='APSD_V_dot2_mean', measurement_type='V', dot_name='dot2', summary_stat='mean'),
-    ParsedBinHeader(original_field='APSD_V_dot2_stdev', measurement_type='V', dot_name='dot2', summary_stat='stdev'),
-    ParsedBinHeader(original_field='APSD_V_line_mean', measurement_type='V', dot_name='line', summary_stat='mean'),
-    ParsedBinHeader(original_field='APSD_V_line_stdev', measurement_type='V', dot_name='line', summary_stat='stdev'),
-    ParsedBinHeader(original_field='APSD_V_triangle1_mean', measurement_type='V', dot_name='triangle1', summary_stat='mean'),
-    ParsedBinHeader(original_field='APSD_V_triangle1_stdev', measurement_type='V', dot_name='triangle1', summary_stat='stdev'),
-    ParsedBinHeader(original_field='APSD_V_triangle2_mean', measurement_type='V', dot_name='triangle2', summary_stat='mean'),
-    ParsedBinHeader(original_field='APSD_V_triangle2_stdev', measurement_type='V', dot_name='triangle2', summary_stat='stdev'),
-    ParsedBinHeader(original_field='APSD_V_uprise1_mean', measurement_type='V', dot_name='uprise1', summary_stat='mean'),
+    dict({
+      'dot_name': 'dot1',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_dot1_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'dot_name': 'dot1',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_dot1_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'dot_name': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_dot2_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'dot_name': 'dot2',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_dot2_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'dot_name': 'line',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_line_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'dot_name': 'line',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_line_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'dot_name': 'triangle1',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_triangle1_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'dot_name': 'triangle1',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_triangle1_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'dot_name': 'triangle2',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_triangle2_mean',
+      'summary_stat': 'mean',
+    }),
+    dict({
+      'dot_name': 'triangle2',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_triangle2_stdev',
+      'summary_stat': 'stdev',
+    }),
+    dict({
+      'dot_name': 'uprise1',
+      'measurement_type': 'V',
+      'original_field': 'APSD_V_uprise1_mean',
+      'summary_stat': 'mean',
+    }),
     None,
   ])
 # ---
