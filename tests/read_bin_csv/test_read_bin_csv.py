@@ -93,7 +93,7 @@ def test_binned_data_dot_measurement_costs(snapshot):
 
 	binned_ex = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, ex_csv_file)
 	measurements_ex = binned_ex.measurements(["dot1"])
-	# _logger.warning(measurements)
+	_logger.warning(measurements_ex)
 
 	v_log_noise_stdev_cost_func = binned_v._stdev_cost_function(measurements_v, True)
 	ex_log_noise_stdev_cost_func = binned_ex._stdev_cost_function(measurements_ex, True)
