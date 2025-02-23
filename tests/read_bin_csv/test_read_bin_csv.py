@@ -85,9 +85,12 @@ def test_binned_data_dot_measurement_costs(snapshot):
 	v_log_noise_stdev_cost_func = binned_v._stdev_cost_function(measurements_v, True)
 	ex_log_noise_stdev_cost_func = binned_ex._stdev_cost_function(measurements_ex, True)
 
-	v_linear_noise_stdev_cost_func = binned_v._stdev_cost_function(measurements_v, False)
-	ex_linear_noise_stdev_cost_func = binned_ex._stdev_cost_function(measurements_ex, False)
-
+	v_linear_noise_stdev_cost_func = binned_v._stdev_cost_function(
+		measurements_v, False
+	)
+	ex_linear_noise_stdev_cost_func = binned_ex._stdev_cost_function(
+		measurements_ex, False
+	)
 
 	result_dict = {
 		"log": {
@@ -109,7 +112,7 @@ def test_binned_data_dot_measurement_costs(snapshot):
 				"one": ex_linear_noise_stdev_cost_func(all_one_dipole_configs),
 				"two": ex_linear_noise_stdev_cost_func(all_two_dipole_configs),
 			},
-		}
+		},
 	}
 
 	assert result_dict == snapshot
