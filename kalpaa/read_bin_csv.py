@@ -75,12 +75,6 @@ class StDevUsingCostFunction:
 			numpy.log(self.actual_stdev_array + self.actual_measurement_array)
 			- numpy.log(self.actual_measurement_array)
 		) ** 2
-		# if self.use_log_noise:
-		# 	_logger.debug("remove these debugs later")
-		# 	_logger.debug(self.actual_measurement_array)
-		# 	_logger.debug(self.actual_stdev_array)
-		# 	_logger.debug(self.log_actual)
-		# 	_logger.debug(self.log_denom2)
 
 	def __call__(self, dipoles_to_test):
 		if self.measurement_type == X_ELECTRIC_FIELD:
