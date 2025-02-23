@@ -125,6 +125,7 @@ def _reshape_dots_dict(dots_dict: typing.Sequence[typing.Dict]) -> typing.Dict:
 
 
 BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<summary_stat>mean|stdev)\s*"
+PAIR_MEASUREMENT_BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name1>\w+)_(?P<dot_name2>\w+)_(?P<summary_stat>mean|stdev)\s*"
 
 
 @dataclasses.dataclass
@@ -133,6 +134,25 @@ class ParsedBinHeader:
 	measurement_type: str
 	dot_name: str
 	summary_stat: str
+
+
+def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
+	"""
+	Parse a binned header field into a ParsedBinHeader object.
+
+	Return None if the field does not match the expected format (and thus no match).
+	"""
+	match = re.match(BINNED_HEADER_REGEX, field)
+	if match is None:
+		_logger.debug(f"Could not parse {field=}")
+		return None
+	match_groups = match.groupdict()
+	return ParsedBinHeader(
+		field,
+		match_groups["measurement_type"],
+		match_groups["dot_name"],
+		match_groups["summary_stat"],
+	)
 
 
 def read_bin_csv(
@@ -161,17 +181,10 @@ def read_bin_csv(
 			}
 
 			for field in remaining_fields:
-				match = re.match(BINNED_HEADER_REGEX, field)
-				if match is None:
+				parsed_header = _parse_bin_header(field)
+				if parsed_header is None:
 					_logger.warning(f"Could not parse {field=}")
 					continue
-				match_groups = match.groupdict()
-				parsed_header = ParsedBinHeader(
-					field,
-					match_groups["measurement_type"],
-					match_groups["dot_name"],
-					match_groups["summary_stat"],
-				)
 				parsed_headers[field] = parsed_header
 
 				if parsed_header.dot_name not in aggregated_dict:
