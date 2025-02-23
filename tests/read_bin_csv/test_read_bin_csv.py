@@ -60,7 +60,8 @@ def test_binned_data_dot_measurement(snapshot):
 def test_binned_data_dot_measurement_costs(snapshot):
 
 	dots_json = TEST_DATA_DIR / "dots.json"
-	csv_file = TEST_DATA_DIR / "test_binned_apsd_V.csv"
+	v_csv_file = TEST_DATA_DIR / "test_binned_apsd_V.csv"
+	ex_csv_file = TEST_DATA_DIR / "test_binned_apsd_Ex.csv"
 
 	# it's overkill but while we have the mental model of what the input form is of these numpy arrays we should record it!
 	test_dipole_1 = [10, 20, 30, 0.4, 0.5, 0.6, 0.7]
@@ -74,15 +75,25 @@ def test_binned_data_dot_measurement_costs(snapshot):
 	test_two_dipole_config1 = [test_dipole_1, test_dipole_2]
 	all_two_dipole_configs = numpy.array([test_two_dipole_config1])
 
-	binned = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, csv_file)
-	measurements = binned.measurements(["dot1"])
+	binned_v = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, v_csv_file)
+	measurements_v = binned_v.measurements(["dot1"])
+
+	binned_ex = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, ex_csv_file)
+	measurements_ex = binned_ex.measurements(["dot1"])
 	# _logger.warning(measurements)
 
-	log_noise_stdev_cost_func = binned._stdev_cost_function(measurements, True)
+	v_log_noise_stdev_cost_func = binned_v._stdev_cost_function(measurements_v, True)
+	ex_log_noise_stdev_cost_func = binned_ex._stdev_cost_function(measurements_ex, True)
 
 	result_dict = {
-		"one": log_noise_stdev_cost_func(all_one_dipole_configs),
-		"two": log_noise_stdev_cost_func(all_two_dipole_configs),
+		"v": {
+			"one": v_log_noise_stdev_cost_func(all_one_dipole_configs),
+			"two": v_log_noise_stdev_cost_func(all_two_dipole_configs),
+		},
+		"ex": {
+			"one": ex_log_noise_stdev_cost_func(all_one_dipole_configs),
+			"two": ex_log_noise_stdev_cost_func(all_two_dipole_configs),
+		},
 	}
 
 	assert result_dict == snapshot

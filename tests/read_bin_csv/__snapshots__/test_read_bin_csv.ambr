@@ -194,8 +194,14 @@
 # ---
 # name: test_binned_data_dot_measurement_costs
   dict({
-    'one': array([12.90271504, 14.61900084]),
-    'two': array([9.85889607]),
+    'ex': dict({
+      'one': array([ 8.69396606, 24.39534105]),
+      'two': array([24.51951851]),
+    }),
+    'v': dict({
+      'one': array([12.90271504, 14.61900084]),
+      'two': array([9.85889607]),
+    }),
   })
 # ---
 # name: test_parse_headers
