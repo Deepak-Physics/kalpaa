@@ -152,6 +152,6 @@ logs/
 out/
 *.xlsx
 
-kalpa.toml
-indexes.json
-dots.json
+/kalpa.toml
+/indexes.json
+/dots.json
