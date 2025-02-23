@@ -194,13 +194,25 @@
 # ---
 # name: test_binned_data_dot_measurement_costs
   dict({
-    'ex': dict({
-      'one': array([ 8.69396606, 24.39534105]),
-      'two': array([24.51951851]),
+    'linear': dict({
+      'ex': dict({
+        'one': array([  5.11479963, 152.2645574 ]),
+        'two': array([155.75850994]),
+      }),
+      'v': dict({
+        'one': array([3.58557609, 3.61940193]),
+        'two': array([3.38552928]),
+      }),
     }),
-    'v': dict({
-      'one': array([12.90271504, 14.61900084]),
-      'two': array([9.85889607]),
+    'log': dict({
+      'ex': dict({
+        'one': array([ 8.69396606, 24.39534105]),
+        'two': array([24.51951851]),
+      }),
+      'v': dict({
+        'one': array([12.90271504, 14.61900084]),
+        'two': array([9.85889607]),
+      }),
     }),
   })
 # ---
