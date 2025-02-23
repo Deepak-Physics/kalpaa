@@ -125,7 +125,7 @@ def _reshape_dots_dict(dots_dict: typing.Sequence[typing.Dict]) -> typing.Dict:
 
 
 BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<summary_stat>mean|stdev)\s*"
-PAIR_MEASUREMENT_BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name1>\w+)_(?P<dot_name2>\w+)_(?P<summary_stat>mean|stdev)\s*"
+PAIR_MEASUREMENT_BINNED_HEADER_REGEX = r"\s*APSD_(?P<measurement_type>\w+)_(?P<dot_name>\w+)_(?P<dot_name2>\w+)_(?P<summary_stat>mean|stdev)\s*"
 
 
 @dataclasses.dataclass
@@ -134,6 +134,8 @@ class ParsedBinHeader:
 	measurement_type: str
 	summary_stat: str
 	dot_name: str
+	# only used for pair measurements
+	dot_name2: typing.Optional[str] = None
 
 
 def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
