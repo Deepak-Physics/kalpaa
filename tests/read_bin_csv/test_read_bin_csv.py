@@ -95,14 +95,16 @@ def test_binned_data_dot_measurement_costs(snapshot):
 	measurements_ex = binned_ex.measurements(["dot1"])
 	_logger.warning(measurements_ex)
 
-	v_log_noise_stdev_cost_func = binned_v._stdev_cost_function(measurements_v, True)
-	ex_log_noise_stdev_cost_func = binned_ex._stdev_cost_function(measurements_ex, True)
-
-	v_linear_noise_stdev_cost_func = binned_v._stdev_cost_function(
-		measurements_v, False
+	v_log_noise_stdev_cost_func = measurements_v.stdev_cost_function(use_log_noise=True)
+	ex_log_noise_stdev_cost_func = measurements_ex.stdev_cost_function(
+		use_log_noise=True
 	)
-	ex_linear_noise_stdev_cost_func = binned_ex._stdev_cost_function(
-		measurements_ex, False
+
+	v_linear_noise_stdev_cost_func = measurements_v.stdev_cost_function(
+		use_log_noise=False
+	)
+	ex_linear_noise_stdev_cost_func = measurements_ex.stdev_cost_function(
+		use_log_noise=False
 	)
 
 	result_dict = {
