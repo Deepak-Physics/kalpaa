@@ -662,11 +662,13 @@ class BinnedData:
 
 	def stdev_cost_function_filter(
 		self,
-		dot_names: typing.Sequence[str],
+		dot_names_or_pairs: typing.Union[
+			typing.Sequence[str], typing.Sequence[typing.Tuple[str, str]]
+		],
 		target_cost: float,
 		use_log_noise: bool = False,
 	):
-		measurements = self.measurements(dot_names)
+		measurements = self._get_measurement_from_dot_name_or_pair(dot_names_or_pairs)
 		cost_function = measurements.stdev_cost_function(use_log_noise=use_log_noise)
 		return deepdog.direct_monte_carlo.cost_function_filter.CostFunctionTargetFilter(
 			cost_function, target_cost

@@ -200,7 +200,27 @@ class Stage01Runner:
 
 	def run(self):
 		seed_index = 0
-		if self.config.generation_config.override_dipole_configs is None:
+		if self.config.generation_config.override_measurement_filesets is not None:
+			for (
+				override_name,
+			) in self.config.generation_config.override_measurement_filesets.keys():
+				# don't need to do anything with the files, just create the out dir
+				out = self.config.get_out_dir_path()
+				directory = out / f"{override_name}"
+				directory.mkdir(parents=True, exist_ok=True)
+
+		elif self.config.generation_config.override_dipole_configs is not None:
+			_logger.debug(
+				f"Dipole generation override received: {self.config.generation_config.override_dipole_configs}"
+			)
+			for (
+				override_name,
+				override_dipoles,
+			) in self.config.generation_config.override_dipole_configs.items():
+				self.generate_override_dipole(
+					seed_index, override_name, override_dipoles
+				)
+		else:
 			# should be by default
 			_logger.debug("no override needed!")
 			for count in self.config.generation_config.counts:
@@ -213,17 +233,6 @@ class Stage01Runner:
 							seed_index, count, orientation, replica
 						)
 						seed_index += 1
-		else:
-			_logger.debug(
-				f"Dipole generation override received: {self.config.generation_config.override_dipole_configs}"
-			)
-			for (
-				override_name,
-				override_dipoles,
-			) in self.config.generation_config.override_dipole_configs.items():
-				self.generate_override_dipole(
-					seed_index, override_name, override_dipoles
-				)
 
 
 def parse_args():

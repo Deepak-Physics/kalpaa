@@ -127,7 +127,9 @@ class GenerationConfig:
 		typing.Mapping[str, typing.Sequence[tantri.dipoles.types.DipoleTO]]
 	] = None
 
-	override_measurements: typing.Optional[typing.Sequence[str]] = None
+	override_measurement_filesets: typing.Optional[
+		typing.Mapping[str, typing.Sequence[str]]
+	] = None
 
 	tantri_configs: typing.List[TantriConfig] = field(
 		default_factory=lambda: [TantriConfig()]
@@ -169,6 +171,9 @@ class Config:
 
 	def get_dots_json_path(self) -> pathlib.Path:
 		return self.absify(self.general_config.dots_json_name)
+
+	def get_override_dir_path(self) -> pathlib.Path:
+		return self.absify(OVERRIDE_MEASUREMENT_DIR_NAME)
 
 	def indexifier(self) -> deepdog.indexify.Indexifier:
 		with self.absify(self.general_config.indexes_json_name).open(

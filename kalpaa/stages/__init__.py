@@ -135,10 +135,22 @@ def main():
 		_logger.info(f"Copying {file} to {root}")
 		(root / file).write_text((pathlib.Path.cwd() / file).read_text())
 
-	# if config.general_config is not None:
-	# 	_logger.info(
-	# 		f"Overriding measurements with {config.general_config.override_measurements}"
-	# 	)
+	if config.generation_config.override_measurement_filesets is not None:
+		_logger.info(
+			f"Overriding measurements with {config.generation_config.override_measurement_filesets}"
+		)
+		override_directory = root / kalpaa.config.OVERRIDE_MEASUREMENT_DIR_NAME
+		override_directory.mkdir(exist_ok=True, parents=True)
+		for (
+			key,
+			files,
+		) in config.generation_config.override_measurement_filesets.items():
+			_logger.info(f"Copying for {key=}, {files} to {override_directory}")
+			for file in files:
+				fileset_dir = override_directory / key
+				fileset_dir.mkdir(exist_ok=True, parents=True)
+				_logger.info(f"Copying {file} to {override_directory}")
+				(fileset_dir / file).write_text((pathlib.Path.cwd() / file).read_text())
 
 	overridden_config = dataclasses.replace(
 		config,

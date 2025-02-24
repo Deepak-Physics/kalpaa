@@ -90,7 +90,9 @@ class Stage02Runner:
 		else:
 			return ["dot1", "dot2", current_dot]
 
-	def run_in_subdir(self, subdir: pathlib.Path):
+	def run_in_subdir(
+		self, subdir: pathlib.Path, override_key: typing.Optional[str] = None
+	):
 		with kalpaa.common.new_cd(subdir):
 			_logger.debug(f"Running inside {subdir=}")
 
@@ -123,6 +125,7 @@ class Stage02Runner:
 		dot_name: str,
 		trial_name: str,
 		seed_index: int,
+		override_name: typing.Optional[str] = None,
 	):
 		# _logger.info(f"Got job index {job_index}")
 		# NOTE This guy runs inside subdirs, obviously. In something like <kalpa>/out/z-10-2/dipoles
@@ -137,14 +140,37 @@ class Stage02Runner:
 			f"Have {self.config.generation_config.tantri_configs} as our tantri_configs"
 		)
 		num_tantri_configs = len(self.config.generation_config.tantri_configs)
-		binned_datas = [
-			kalpaa.read_dots_and_binned(
-				self.config.get_dots_json_path(),
-				pathlib.Path("..")
-				/ kalpaa.common.tantri_binned_output_name(tantri_index),
+
+		if override_name is not None:
+			if self.config.generation_config.override_measurement_filesets is None:
+				raise ValueError(
+					"override_name provided but no override_measurement_filesets, shouldn't be possible to get here"
+				)
+			_logger.info(f"Time to read override measurement fileset {override_name}")
+			override_dir = self.config.get_override_dir_path()
+			override_measurements = (
+				self.config.generation_config.override_measurement_filesets[
+					override_name
+				]
 			)
-			for tantri_index in range(num_tantri_configs)
-		]
+			_logger.info(f"Finding files {override_measurements} in {override_dir}")
+			binned_datas = [
+				kalpaa.read_dots_and_binned(
+					self.config.get_dots_json_path(),
+					override_dir / measurement,
+				)
+				for measurement in override_measurements
+			]
+		else:
+
+			binned_datas = [
+				kalpaa.read_dots_and_binned(
+					self.config.get_dots_json_path(),
+					pathlib.Path("..")
+					/ kalpaa.common.tantri_binned_output_name(tantri_index),
+				)
+				for tantri_index in range(num_tantri_configs)
+			]
 
 		dot_names = self._dots_to_include(dot_name)
 		_logger.debug(f"Got dot names {dot_names}")
@@ -221,6 +247,16 @@ class Stage02Runner:
 		_logger.info(results)
 
 	def run(self):
+		if self.config.generation_config.override_measurement_filesets is not None:
+			_logger.info("Using override configuration.")
+			for (
+				override_name
+			) in self.config.generation_config.override_measurement_filesets.keys():
+				subdir = self.config.get_out_dir_path() / override_name
+				dipoles_dir = subdir / "dipoles"
+				dipoles_dir.mkdir(exist_ok=True, parents=False)
+				self.run_in_subdir(dipoles_dir, override_key=override_name)
+
 		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <kalpa>/out/z-10-2/dipoles"""
 		out_dir_path = self.config.get_out_dir_path()
 		subdirs = [child for child in out_dir_path.iterdir() if child.is_dir]

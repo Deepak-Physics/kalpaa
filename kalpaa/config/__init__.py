@@ -8,6 +8,7 @@ from kalpaa.config.config import (
 	DeepdogConfig,
 	Config,
 	ReducedModelParams,
+	OVERRIDE_MEASUREMENT_DIR_NAME,
 )
 from kalpaa.config.config_reader import (
 	read_config_dict,
@@ -30,4 +31,5 @@ __all__ = [
 	"serialize_config",
 	"read_config",
 	"read_general_config_dict",
+	"OVERRIDE_MEASUREMENT_DIR_NAME",
 ]

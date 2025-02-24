@@ -1,0 +1,301 @@
+# serializer version: 1
+# name: test_parse_config_all_fields_toml_as_dict
+  dict({
+    'deepdog_config': dict({
+      'costs_to_try': list([
+        20,
+        2,
+        0.2,
+      ]),
+      'max_monte_carlo_cycles_steps': 20,
+      'target_success': 2000,
+      'use_log_noise': True,
+    }),
+    'default_model_param_config': dict({
+      'w_log_max': 1,
+      'w_log_min': -5,
+      'x_max': 20,
+      'x_min': -20,
+      'y_max': 10,
+      'y_min': -10,
+      'z_max': 6.5,
+      'z_min': 5,
+    }),
+    'general_config': dict({
+      'dots_json_name': 'test_dots.json',
+      'indexes_json_name': 'test_indexes.json',
+      'log_pattern': '%(asctime)s | %(message)s',
+      'measurement_type': <MeasurementTypeEnum.X_ELECTRIC_FIELD: 'x-electric-field'>,
+      'mega_merged_inferenced_name': 'test_mega_merged_inferenced.csv',
+      'mega_merged_name': 'test_mega_merged.csv',
+      'out_dir_name': 'out',
+      'root_directory': PosixPath('test_root'),
+      'skip_to_stage': 1,
+    }),
+    'generation_config': dict({
+      'bin_log_width': 0.25,
+      'counts': list([
+        1,
+        5,
+        10,
+      ]),
+      'num_bin_time_series': 25,
+      'num_replicas': 3,
+      'orientations': list([
+        <Orientation.RANDOM: 'RANDOM'>,
+        <Orientation.Z: 'Z'>,
+        <Orientation.XY: 'XY'>,
+      ]),
+      'override_dipole_configs': dict({
+        'scenario1': list([
+          dict({
+            'p': array([3, 5, 7]),
+            's': array([2, 4, 6]),
+            'w': 10,
+          }),
+          dict({
+            'p': array([30, 50, 70]),
+            's': array([20, 40, 60]),
+            'w': 10.55,
+          }),
+        ]),
+      }),
+      'override_measurement_filesets': None,
+      'tantri_configs': list([
+        dict({
+          'delta_t': 0.01,
+          'index_seed_starter': 15151,
+          'num_iterations': 100,
+          'num_seeds': 5,
+        }),
+        dict({
+          'delta_t': 1,
+          'index_seed_starter': 1234,
+          'num_iterations': 200,
+          'num_seeds': 100,
+        }),
+      ]),
+    }),
+  })
+# ---
+# name: test_parse_config_few_fields_toml_as_dict
+  dict({
+    'deepdog_config': dict({
+      'costs_to_try': list([
+        5,
+        2,
+        1,
+        0.5,
+        0.2,
+      ]),
+      'max_monte_carlo_cycles_steps': 20,
+      'target_success': 2000,
+      'use_log_noise': True,
+    }),
+    'default_model_param_config': dict({
+      'w_log_max': 1,
+      'w_log_min': -5,
+      'x_max': 20,
+      'x_min': -20,
+      'y_max': 10,
+      'y_min': -10,
+      'z_max': 6.5,
+      'z_min': 5,
+    }),
+    'general_config': dict({
+      'dots_json_name': 'dots.json',
+      'indexes_json_name': 'indexes.json',
+      'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',
+      'measurement_type': <MeasurementTypeEnum.POTENTIAL: 'electric-potential'>,
+      'mega_merged_inferenced_name': 'mega_merged_coalesced_inferenced.csv',
+      'mega_merged_name': 'mega_merged_coalesced.csv',
+      'out_dir_name': 'out',
+      'root_directory': PosixPath('test_root1'),
+      'skip_to_stage': None,
+    }),
+    'generation_config': dict({
+      'bin_log_width': 0.25,
+      'counts': list([
+        1,
+        5,
+        10,
+      ]),
+      'num_bin_time_series': 25,
+      'num_replicas': 2,
+      'orientations': list([
+        <Orientation.RANDOM: 'RANDOM'>,
+        <Orientation.Z: 'Z'>,
+        <Orientation.XY: 'XY'>,
+      ]),
+      'override_dipole_configs': dict({
+        'scenario1': list([
+          dict({
+            'p': array([3, 5, 7]),
+            's': array([2, 4, 6]),
+            'w': 10,
+          }),
+          dict({
+            'p': array([30, 50, 70]),
+            's': array([20, 40, 60]),
+            'w': 10.55,
+          }),
+        ]),
+      }),
+      'override_measurement_filesets': None,
+      'tantri_configs': list([
+        dict({
+          'delta_t': 0.01,
+          'index_seed_starter': 15151,
+          'num_iterations': 100,
+          'num_seeds': 5,
+        }),
+        dict({
+          'delta_t': 1,
+          'index_seed_starter': 1234,
+          'num_iterations': 200,
+          'num_seeds': 100,
+        }),
+      ]),
+    }),
+  })
+# ---
+# name: test_parse_config_geom_params_toml_as_dict
+  dict({
+    'deepdog_config': dict({
+      'costs_to_try': list([
+        5,
+        2,
+        1,
+        0.5,
+        0.2,
+      ]),
+      'max_monte_carlo_cycles_steps': 20,
+      'target_success': 2000,
+      'use_log_noise': True,
+    }),
+    'default_model_param_config': dict({
+      'w_log_max': 1.5,
+      'w_log_min': -3,
+      'x_max': 20,
+      'x_min': -20,
+      'y_max': 10,
+      'y_min': -10,
+      'z_max': 2,
+      'z_min': 0,
+    }),
+    'general_config': dict({
+      'dots_json_name': 'dots.json',
+      'indexes_json_name': 'indexes.json',
+      'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',
+      'measurement_type': <MeasurementTypeEnum.POTENTIAL: 'electric-potential'>,
+      'mega_merged_inferenced_name': 'mega_merged_coalesced_inferenced.csv',
+      'mega_merged_name': 'mega_merged_coalesced.csv',
+      'out_dir_name': 'out',
+      'root_directory': PosixPath('test_root1'),
+      'skip_to_stage': None,
+    }),
+    'generation_config': dict({
+      'bin_log_width': 0.25,
+      'counts': list([
+        1,
+        5,
+        10,
+      ]),
+      'num_bin_time_series': 25,
+      'num_replicas': 2,
+      'orientations': list([
+        <Orientation.RANDOM: 'RANDOM'>,
+        <Orientation.Z: 'Z'>,
+        <Orientation.XY: 'XY'>,
+      ]),
+      'override_dipole_configs': dict({
+        'scenario1': list([
+          dict({
+            'p': array([3, 5, 7]),
+            's': array([2, 4, 6]),
+            'w': 10,
+          }),
+          dict({
+            'p': array([30, 50, 70]),
+            's': array([20, 40, 60]),
+            'w': 10.55,
+          }),
+        ]),
+      }),
+      'override_measurement_filesets': None,
+      'tantri_configs': list([
+        dict({
+          'delta_t': 0.01,
+          'index_seed_starter': 15151,
+          'num_iterations': 100,
+          'num_seeds': 5,
+        }),
+        dict({
+          'delta_t': 1,
+          'index_seed_starter': 1234,
+          'num_iterations': 200,
+          'num_seeds': 100,
+        }),
+      ]),
+    }),
+  })
+# ---
+# name: test_parse_config_toml_as_dict
+  dict({
+    'deepdog_config': dict({
+      'costs_to_try': list([
+        10,
+        1,
+        0.1,
+      ]),
+      'max_monte_carlo_cycles_steps': 20,
+      'target_success': 1000,
+      'use_log_noise': False,
+    }),
+    'default_model_param_config': dict({
+      'w_log_max': 1,
+      'w_log_min': -5,
+      'x_max': 20,
+      'x_min': -20,
+      'y_max': 10,
+      'y_min': -10,
+      'z_max': 6.5,
+      'z_min': 5,
+    }),
+    'general_config': dict({
+      'dots_json_name': 'test_dots.json',
+      'indexes_json_name': 'test_indexes.json',
+      'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',
+      'measurement_type': <MeasurementTypeEnum.X_ELECTRIC_FIELD: 'x-electric-field'>,
+      'mega_merged_inferenced_name': 'test_mega_merged_inferenced.csv',
+      'mega_merged_name': 'test_mega_merged.csv',
+      'out_dir_name': 'test_out',
+      'root_directory': PosixPath('test_root'),
+      'skip_to_stage': 1,
+    }),
+    'generation_config': dict({
+      'bin_log_width': 0.25,
+      'counts': list([
+        1,
+        10,
+      ]),
+      'num_bin_time_series': 25,
+      'num_replicas': 3,
+      'orientations': list([
+        <Orientation.RANDOM: 'RANDOM'>,
+        <Orientation.Z: 'Z'>,
+        <Orientation.XY: 'XY'>,
+      ]),
+      'override_dipole_configs': None,
+      'override_measurement_filesets': None,
+      'tantri_configs': list([
+        dict({
+          'delta_t': 0.05,
+          'index_seed_starter': 31415,
+          'num_iterations': 100000,
+          'num_seeds': 100,
+        }),
+      ]),
+    }),
+  })
+# ---
