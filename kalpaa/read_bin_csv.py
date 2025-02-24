@@ -334,6 +334,8 @@ def _parse_bin_header(field: str) -> typing.Optional[ParsedBinHeader]:
 class CSV_BinnedData:
 	measurement_type: MeasurementTypeEnum
 	single_dot_dict: typing.Dict[str, typing.Any]
+	pair_dot_dict: typing.Dict[typing.Tuple[str, str], typing.Any]
+	freqs: typing.Sequence[float]
 
 
 def read_bin_csv(
@@ -363,9 +365,11 @@ def read_bin_csv(
 			_logger.debug(f"Going to read frequencies from {freq_field=}")
 
 			parsed_headers = {}
+			freq_list = []
 			aggregated_dict: typing.Dict[str, typing.Any] = {
 				RETURNED_FREQUENCIES_KEY: []
 			}
+			pair_aggregated_dict: typing.Dict[typing.Tuple[str, str], typing.Any] = {}
 
 			for field in remaining_fields:
 				parsed_header = _parse_bin_header(field)
@@ -374,17 +378,36 @@ def read_bin_csv(
 					continue
 				parsed_headers[field] = parsed_header
 
-				if parsed_header.dot_name not in aggregated_dict:
-					aggregated_dict[parsed_header.dot_name] = {}
+				# Get our dictionary structures set up by initialising empty dictionaries for each new field as we go
+				if parsed_header.pair:
+					if parsed_header.dot_name2 is None:
+						raise ValueError(
+							f"Pair measurement {field=} has no dot_name2, but it should"
+						)
+					dot_names = (parsed_header.dot_name, parsed_header.dot_name2)
+					if dot_names not in pair_aggregated_dict:
+						pair_aggregated_dict[dot_names] = {}
 
-				if (
-					parsed_header.summary_stat
-					not in aggregated_dict[parsed_header.dot_name]
-				):
-					aggregated_dict[parsed_header.dot_name][
+					if (
 						parsed_header.summary_stat
-					] = []
+						not in pair_aggregated_dict[dot_names]
+					):
+						pair_aggregated_dict[dot_names][parsed_header.summary_stat] = []
 
+				else:
+					if parsed_header.dot_name not in aggregated_dict:
+						aggregated_dict[parsed_header.dot_name] = {}
+
+					if (
+						parsed_header.summary_stat
+						not in aggregated_dict[parsed_header.dot_name]
+					):
+						aggregated_dict[parsed_header.dot_name][
+							parsed_header.summary_stat
+						] = []
+
+				# Realistically we'll always have the same measurement type, but this warning may help us catch out cases where this didn't happen correctly
+				# We should only need to set it once, so the fact we keep checking is more about catching errors than anything else
 				if measurement_type is not None:
 					if measurement_type != parsed_header.measurement_type:
 						_logger.warning(
@@ -397,14 +420,27 @@ def read_bin_csv(
 
 			for row in reader:
 				# _logger.debug(f"Got {row=}")
+				freq_list.append(float(row[freq_field].strip()))
+				# don't need to set, but keep for legacy
 				aggregated_dict[RETURNED_FREQUENCIES_KEY].append(
 					float(row[freq_field].strip())
 				)
 				for field, parsed_header in parsed_headers.items():
-					value = float(row[field].strip())
-					aggregated_dict[parsed_header.dot_name][
-						parsed_header.summary_stat
-					].append(value)
+					if parsed_header.pair:
+						if parsed_header.dot_name2 is None:
+							raise ValueError(
+								f"Pair measurement {field=} has no dot_name2, but it should"
+							)
+						value = float(row[field].strip())
+						dot_names = (parsed_header.dot_name, parsed_header.dot_name2)
+						pair_aggregated_dict[dot_names][
+							parsed_header.summary_stat
+						].append(value)
+					else:
+						value = float(row[field].strip())
+						aggregated_dict[parsed_header.dot_name][
+							parsed_header.summary_stat
+						].append(value)
 
 			if measurement_type is None:
 				raise ValueError(
@@ -412,7 +448,10 @@ def read_bin_csv(
 				)
 
 			return CSV_BinnedData(
-				measurement_type=measurement_type, single_dot_dict=aggregated_dict
+				measurement_type=measurement_type,
+				single_dot_dict=aggregated_dict,
+				freqs=freq_list,
+				pair_dot_dict=pair_aggregated_dict,
 			)
 	except Exception as e:
 		_logger.error(

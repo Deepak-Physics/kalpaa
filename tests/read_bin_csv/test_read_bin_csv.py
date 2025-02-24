@@ -131,3 +131,15 @@ def test_binned_data_dot_measurement_costs(snapshot):
 	}
 
 	assert result_dict == snapshot
+
+
+def test_read_csv_with_pairs(snapshot):
+
+	# dots_json = TEST_DATA_DIR / "dots.json"
+	# v_csv_file = TEST_DATA_DIR / "test_binned_apsd_V.csv"
+	# ex_csv_file = TEST_DATA_DIR / "test_binned_apsd_Ex.csv"
+	pair_data_csv = TEST_DATA_DIR / "test_simple_pair_V.csv"
+
+	actual_read = kalpaa.read_bin_csv.read_bin_csv(pair_data_csv)
+
+	assert dataclasses.asdict(actual_read) == snapshot
