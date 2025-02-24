@@ -13,10 +13,12 @@ import csv
 import deepdog.direct_monte_carlo.dmc_filters
 import deepdog.direct_monte_carlo.compose_filter
 import deepdog.direct_monte_carlo.cost_function_filter
+import pdme.util.fast_nonlocal_spectrum
 
 # import tantri.cli
 
 from kalpaa.config import MeasurementTypeEnum
+import kalpaa.common.angles
 
 import pdme
 import pdme.util.fast_v_calc
@@ -152,6 +154,7 @@ class MeasurementGroup:
 			meas_array,
 			stdev_array,
 			log_noise=use_log_noise,
+			use_pair_measurement=self._using_pairs,
 		)
 
 
@@ -232,23 +235,55 @@ class StDevUsingCostFunction:
 		self.use_pair_measurement = use_pair_measurement
 
 	def __call__(self, dipoles_to_test):
-		if self.measurement_type == MeasurementTypeEnum.X_ELECTRIC_FIELD:
-			vals = pdme.util.fast_v_calc.fast_efieldxs_for_dipoleses(
-				self.dot_inputs_array, dipoles_to_test
-			)
-		elif self.measurement_type == MeasurementTypeEnum.POTENTIAL:
-			vals = pdme.util.fast_v_calc.fast_vs_for_dipoleses(
-				self.dot_inputs_array, dipoles_to_test
-			)
+		if self.use_pair_measurement:
+			# We're going to just use phase data, rather than correlation data for now.
+			# We'll probably need to do some re-architecting later to get the phase vs correlation flag to propagate here
+			# if self.use_log_noise:
+			# 	_logger.info("No log noise for phase data, which is wrapped but linear")
 
-		if self.use_log_noise:
-			diffs = ((numpy.log(vals) - self.log_actual) ** 2) / self.log_denom2
-		else:
+			if self.measurement_type == MeasurementTypeEnum.X_ELECTRIC_FIELD:
+				vals = pdme.util.fast_nonlocal_spectrum.fast_s_spin_qubit_tarucha_nonlocal_dipoleses(
+					self.dot_inputs_array, dipoles_to_test
+				)
+			elif self.measurement_type == MeasurementTypeEnum.POTENTIAL:
+				vals = pdme.util.fast_nonlocal_spectrum.fast_s_nonlocal_dipoleses(
+					self.dot_inputs_array, dipoles_to_test
+				)
+
+			# _logger.debug(f"Got {vals=}")
+
+			sign_vals = pdme.util.fast_nonlocal_spectrum.signarg(vals)
+
+			# _logger.debug(f"Got {sign_vals=}")
 			diffs = (
-				(vals - self.actual_measurement_array) ** 2
-			) / self.actual_stdev_array2
+				kalpaa.common.angles.shortest_angular_distance(
+					sign_vals, self.actual_measurement_array
+				)
+				** 2
+			)
+			# _logger.debug(f"Got {diffs=}")
+			scaled_diffs = diffs / self.actual_stdev_array2
+			# _logger.debug(f"Got {scaled_diffs=}")
+			return numpy.sqrt(scaled_diffs.mean(axis=-1))
 
-		return numpy.sqrt(diffs.mean(axis=-1))
+		else:
+			if self.measurement_type == MeasurementTypeEnum.X_ELECTRIC_FIELD:
+				vals = pdme.util.fast_v_calc.fast_efieldxs_for_dipoleses(
+					self.dot_inputs_array, dipoles_to_test
+				)
+			elif self.measurement_type == MeasurementTypeEnum.POTENTIAL:
+				vals = pdme.util.fast_v_calc.fast_vs_for_dipoleses(
+					self.dot_inputs_array, dipoles_to_test
+				)
+
+			if self.use_log_noise:
+				diffs = ((numpy.log(vals) - self.log_actual) ** 2) / self.log_denom2
+			else:
+				diffs = (
+					(vals - self.actual_measurement_array) ** 2
+				) / self.actual_stdev_array2
+
+			return numpy.sqrt(diffs.mean(axis=-1))
 
 
 # the key for frequencies in what we return
@@ -465,6 +500,8 @@ class BinnedData:
 	dots_dict: typing.Dict
 	csv_dict: typing.Dict[str, typing.Any]
 	measurement_type: MeasurementTypeEnum
+	pair_dict: typing.Dict[typing.Tuple[str, str], typing.Any]
+	freq_list: typing.Sequence[float]
 
 	# we're ignoring stdevs for the current moment, as in the calculator single_dipole_matches.py script.
 	def _dot_to_measurements(self, dot_name: str) -> MeasurementGroup:
@@ -474,7 +511,7 @@ class BinnedData:
 			raise KeyError(f"Could not find {dot_name=} in {self.csv_dict=}")
 
 		dot_r = self.dots_dict[dot_name]
-		freqs = self.csv_dict[RETURNED_FREQUENCIES_KEY]
+		freqs = self.freq_list
 		vs = self.csv_dict[dot_name]["mean"]
 		stdevs = self.csv_dict[dot_name]["stdev"]
 
@@ -499,12 +536,54 @@ class BinnedData:
 
 		return stdevs
 
+	def _pair_to_measurements(
+		self, dot_pair_name: typing.Tuple[str, str]
+	) -> MeasurementGroup:
+		if dot_pair_name not in self.pair_dict:
+			raise KeyError(f"Could not find {dot_pair_name=} in {self.pair_dict=}")
+
+		dot_name1, dot_name2 = dot_pair_name
+		if dot_name1 not in self.dots_dict:
+			raise KeyError(f"Could not find {dot_name1=} in {self.dots_dict=}")
+		if dot_name2 not in self.dots_dict:
+			raise KeyError(f"Could not find {dot_name2=} in {self.dots_dict=}")
+
+		dot_r1 = self.dots_dict[dot_name1]
+		dot_r2 = self.dots_dict[dot_name2]
+		freqs = self.freq_list
+		vs = self.pair_dict[dot_pair_name]["mean"]
+		stdevs = self.pair_dict[dot_pair_name]["stdev"]
+
+		return MeasurementGroup(
+			[
+				Measurement(
+					dot_measurement=None,
+					dot_pair_measurement=pdme.measurement.DotPairMeasurement(
+						f=f, v=v, r1=dot_r1, r2=dot_r2
+					),
+					stdev=stdev,
+				)
+				for f, v, stdev in zip(freqs, vs, stdevs)
+			],
+			_measurement_type=self.measurement_type,
+		)
+
 	def measurements(self, dot_names: typing.Sequence[str]) -> MeasurementGroup:
 		_logger.debug(f"Constructing measurements for dots {dot_names=}")
 		ret = MeasurementGroup([], self.measurement_type)
 		_logger.debug
 		for dot_name in dot_names:
 			ret = ret.add(self._dot_to_measurements(dot_name))
+		return ret
+
+	def pair_measurements(
+		self, dot_pair_names: typing.Sequence[typing.Tuple[str, str]]
+	) -> MeasurementGroup:
+		_logger.debug(f"Constructing measurements for dot pairs {dot_pair_names=}")
+		ret = MeasurementGroup([], self.measurement_type)
+		_logger.debug
+		for dot_pair_name in dot_pair_names:
+			ret = ret.add(self._pair_to_measurements(dot_pair_name))
 		return ret
 
 	# def _cost_function(self, mg: MeasurementGroup):
@@ -539,8 +618,43 @@ class BinnedData:
 	# 		log_noise=use_log_noise,
 	# 	)
 
-	def cost_function_filter(self, dot_names: typing.Sequence[str], target_cost: float):
-		measurements = self.measurements(dot_names)
+	def _get_measurement_from_dot_name_or_pair(
+		self,
+		dot_names_or_pairs: typing.Union[
+			typing.Sequence[str], typing.Sequence[typing.Tuple[str, str]]
+		],
+	) -> MeasurementGroup:
+		"""
+		check if dot_names_or_pairs is a list of strings or a list of tuples of strings, then return the appropriate measurement group
+		"""
+		if isinstance(dot_names_or_pairs[0], str):
+			_logger.debug("first item was a string, assuming we're specifying strings")
+			# we expect all strings, fail if otherwise
+			names = []
+			for dn in dot_names_or_pairs:
+				if not isinstance(dn, str):
+					raise ValueError(f"Expected all strings in {dot_names_or_pairs=}")
+				names.append(dn)
+			_logger.debug(f"Constructing measurements for dots {names=}")
+			return self.measurements(names)
+		else:
+			_logger.debug("trying out pairs")
+			pairs = []
+			for dn in dot_names_or_pairs:
+				if not isinstance(dn, tuple):
+					raise ValueError(f"Expected all tuples in {dot_names_or_pairs=}")
+				pairs.append(dn)
+			_logger.debug(f"Constructing measurements for dot pairs {pairs=}")
+			return self.pair_measurements(pairs)
+
+	def cost_function_filter(
+		self,
+		dot_names_or_pairs: typing.Union[
+			typing.Sequence[str], typing.Sequence[typing.Tuple[str, str]]
+		],
+		target_cost: float,
+	):
+		measurements = self._get_measurement_from_dot_name_or_pair(dot_names_or_pairs)
 		cost_function = measurements.cost_function()
 		return deepdog.direct_monte_carlo.cost_function_filter.CostFunctionTargetFilter(
 			cost_function, target_cost
@@ -566,4 +680,6 @@ def read_dots_and_binned(json_file: pathlib.Path, csv_file: pathlib.Path) -> Bin
 		measurement_type=csv_data.measurement_type,
 		dots_dict=dots,
 		csv_dict=csv_data.single_dot_dict,
+		freq_list=csv_data.freqs,
+		pair_dict=csv_data.pair_dot_dict,
 	)

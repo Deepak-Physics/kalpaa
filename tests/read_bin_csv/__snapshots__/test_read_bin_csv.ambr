@@ -189,7 +189,18 @@
         0.5,
       ]),
     }),
+    'freq_list': list([
+      0.0125,
+      0.024999999999999998,
+      0.045,
+      0.0775,
+      0.1375,
+      0.24749999999999997,
+      0.41,
+    ]),
     'measurement_type': <MeasurementTypeEnum.POTENTIAL: 'electric-potential'>,
+    'pair_dict': dict({
+    }),
   })
 # ---
 # name: test_binned_data_dot_measurement_costs
@@ -212,6 +223,22 @@
       'v': dict({
         'one': array([12.90271504, 14.61900084]),
         'two': array([9.85889607]),
+      }),
+    }),
+  })
+# ---
+# name: test_binned_data_dot_pair_measurement_costs
+  dict({
+    'linear': dict({
+      'v': dict({
+        'one': array([ 1.12885689, 16.07423316]),
+        'two': array([16.07423316]),
+      }),
+    }),
+    'log': dict({
+      'v': dict({
+        'one': array([ 1.12885689, 16.07423316]),
+        'two': array([16.07423316]),
       }),
     }),
   })
@@ -368,13 +395,13 @@
           0.002,
         ]),
         'stdev': list([
-          0.02,
-          0.015,
+          0.1,
+          0.11,
           0.8,
           1.5,
-          0.3,
-          0.01,
-          0.1,
+          2.0,
+          2.0,
+          1.5,
         ]),
       }),
     }),

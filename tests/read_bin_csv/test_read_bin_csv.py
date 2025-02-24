@@ -143,3 +143,49 @@ def test_read_csv_with_pairs(snapshot):
 	actual_read = kalpaa.read_bin_csv.read_bin_csv(pair_data_csv)
 
 	assert dataclasses.asdict(actual_read) == snapshot
+
+
+def test_binned_data_dot_pair_measurement_costs(snapshot):
+
+	dots_json = TEST_DATA_DIR / "dots.json"
+	v_csv_file = TEST_DATA_DIR / "test_simple_pair_V.csv"
+
+	# it's overkill but while we have the mental model of what the input form is of these numpy arrays we should record it!
+	test_dipole_1 = [10, 20, 30, 0.4, 0.5, 0.6, 0.7]
+	test_dipole_2 = [15, 25, 35, -6, 0, 0, 0.11]
+	test_dipoles_configuration_1 = [test_dipole_1]
+	test_one_dipole_config2 = [test_dipole_2]
+	all_one_dipole_configs = numpy.array(
+		[test_dipoles_configuration_1, test_one_dipole_config2]
+	)
+
+	test_two_dipole_config1 = [test_dipole_1, test_dipole_2]
+	all_two_dipole_configs = numpy.array([test_two_dipole_config1])
+
+	binned_v = kalpaa.read_bin_csv.read_dots_and_binned(dots_json, v_csv_file)
+	measurements_v = binned_v._get_measurement_from_dot_name_or_pair([("dot1", "dot2")])
+
+	_logger.info(f"measurements_v: {measurements_v}")
+
+	v_log_noise_stdev_cost_func = measurements_v.stdev_cost_function(use_log_noise=True)
+
+	v_linear_noise_stdev_cost_func = measurements_v.stdev_cost_function(
+		use_log_noise=False
+	)
+
+	result_dict = {
+		"log": {
+			"v": {
+				"one": v_log_noise_stdev_cost_func(all_one_dipole_configs),
+				"two": v_log_noise_stdev_cost_func(all_two_dipole_configs),
+			},
+		},
+		"linear": {
+			"v": {
+				"one": v_linear_noise_stdev_cost_func(all_one_dipole_configs),
+				"two": v_linear_noise_stdev_cost_func(all_two_dipole_configs),
+			},
+		},
+	}
+
+	assert result_dict == snapshot
