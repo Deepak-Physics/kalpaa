@@ -115,7 +115,7 @@ class Stage02Runner:
 						_logger.info(f"Working on {trial_name=}")
 						_logger.debug(f"Have {seed_index=}")
 						self.single_run_in_subdir(
-							job_index, cost, dot.label, trial_name, seed_index
+							job_index, cost, dot.label, trial_name, seed_index, override_name=override_key
 						)
 
 	def single_run_in_subdir(
@@ -147,7 +147,7 @@ class Stage02Runner:
 					"override_name provided but no override_measurement_filesets, shouldn't be possible to get here"
 				)
 			_logger.info(f"Time to read override measurement fileset {override_name}")
-			override_dir = self.config.get_override_dir_path()
+			override_dir = self.config.get_override_dir_path() / override_name
 			override_measurements = (
 				self.config.generation_config.override_measurement_filesets[
 					override_name

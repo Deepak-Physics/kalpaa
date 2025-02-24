@@ -201,9 +201,7 @@ class Stage01Runner:
 	def run(self):
 		seed_index = 0
 		if self.config.generation_config.override_measurement_filesets is not None:
-			for (
-				override_name,
-			) in self.config.generation_config.override_measurement_filesets.keys():
+			for override_name in self.config.generation_config.override_measurement_filesets.keys():
 				# don't need to do anything with the files, just create the out dir
 				out = self.config.get_out_dir_path()
 				directory = out / f"{override_name}"
