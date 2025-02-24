@@ -135,6 +135,11 @@ def main():
 		_logger.info(f"Copying {file} to {root}")
 		(root / file).write_text((pathlib.Path.cwd() / file).read_text())
 
+	# if config.general_config is not None:
+	# 	_logger.info(
+	# 		f"Overriding measurements with {config.general_config.override_measurements}"
+	# 	)
+
 	overridden_config = dataclasses.replace(
 		config,
 		general_config=dataclasses.replace(

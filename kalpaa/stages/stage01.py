@@ -102,7 +102,7 @@ class Stage01Runner:
 		dipoles_json = directory / "dipoles.json"
 
 		with open(config_json, "w") as conf_file:
-			params = kalpaa.ReducedModelParams(
+			params = self.config.default_model_param_config.reduced_model_params(
 				count=count, orientation=tantri.dipoles.types.Orientation(orientation)
 			)
 			_logger.debug(f"Got params {params=}")
@@ -162,14 +162,6 @@ class Stage01Runner:
 
 		# config_json = directory / "generation_config.json"
 		dipoles_json = directory / "dipoles.json"
-
-		# with open(config_json, "w") as conf_file:
-		# 	params = kalpa.ReducedModelParams(
-		# 		count=count, orientation=tantri.dipoles.types.Orientation(orientation)
-		# 	)
-		# 	_logger.debug(f"Got params {params=}")
-		# 	json.dump(params.config_dict(seed), conf_file)
-		# 	# json.dump(kalpa.common.model_config_dict(count, orientation, seed), conf_file)
 
 		# the original logic looked like this:
 		# tantri.cli._generate_dipoles(config_json, dipoles_json, (seed, replica, 1))

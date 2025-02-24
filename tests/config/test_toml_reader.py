@@ -80,3 +80,10 @@ def test_parse_config_few_fields_toml(snapshot):
 	actual_config = kalpaa.config.config_reader.read_config(test_config_file)
 
 	assert actual_config == snapshot
+
+
+def test_parse_config_geom_params_toml(snapshot):
+	test_config_file = TEST_DATA_DIR / "test_config_geom_params.toml"
+	actual_config = kalpaa.config.config_reader.read_config(test_config_file)
+
+	assert actual_config == snapshot

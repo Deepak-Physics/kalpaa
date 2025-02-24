@@ -177,7 +177,7 @@ class Stage02Runner:
 
 		mccount, mccountcycles = occupancies_dict[avg_filled]
 
-		model_params = kalpaa.ReducedModelParams(
+		model_params = self.config.default_model_param_config.reduced_model_params(
 			count=avg_filled, log_magnitude=log_magnitude, orientation=orientation
 		)
 
