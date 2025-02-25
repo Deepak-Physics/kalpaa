@@ -201,7 +201,9 @@ class Stage01Runner:
 	def run(self):
 		seed_index = 0
 		if self.config.generation_config.override_measurement_filesets is not None:
-			for override_name in self.config.generation_config.override_measurement_filesets.keys():
+			for (
+				override_name
+			) in self.config.generation_config.override_measurement_filesets.keys():
 				# don't need to do anything with the files, just create the out dir
 				out = self.config.get_out_dir_path()
 				directory = out / f"{override_name}"
@@ -273,50 +275,3 @@ def parse_args():
 # 	tantri.cli._generate_dipoles(config_json, dipoles_json, (index, replica, 1))
 
 # 	tantri.cli._write_apsd(dipoles_json, DOTS, X_ELECTRIC_FIELD, DELTA_T, NUM_ITERATIONS, NUM_BIN_TS, (index, replica, 2), output_csv, binned_csv, BIN_WIDTH_LOG, True)
-
-
-def main():
-	args = parse_args()
-
-	tantri_configs = [
-		kalpaa.TantriConfig(31415, 100, 5, 100000),
-		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
-	]
-	generation_config = kalpaa.GenerationConfig(
-		tantri_configs=tantri_configs,
-		counts=[1],
-		num_replicas=3,
-		orientations=[tantri.dipoles.types.Orientation.Z],
-	)
-
-	config = kalpaa.Config(generation_config=generation_config)
-
-	kalpaa.common.set_up_logging(config, args.log_file)
-
-	_logger.info("Generating our data, for the following iterations")
-
-	_logger.info(config)
-	# _logger.info(f"{COUNTS=}")
-	# _logger.info(f"{ORIENTATIONS=}")
-	# _logger.info(f"{NUM_REPLICAS=}")
-
-	# _logger.info("Our parameters used: ")
-
-	# _logger.info(f"\t{INDEX_STARTER=}")
-
-	# _logger.info(f"\t{NUM_SEEDS=}")
-	# # these are obviously not independent but it's just easier than thinking about floats to define them both here
-	# _logger.info(f"\t{DELTA_T=}")
-	# _logger.info(f"\t{SAMPLE_RATE=}")
-	# _logger.info(f"\t{NUM_ITERATIONS=}")
-
-	# # for binnng
-	# _logger.info(f"\t{NUM_BIN_TS=}")
-	# _logger.info(f"\t{BIN_WIDTH_LOG=}")
-
-	runner = Stage01Runner(config)
-	runner.run()
-
-
-if __name__ == "__main__":
-	main()

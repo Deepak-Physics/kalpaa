@@ -156,13 +156,19 @@ class Stage04Runner:
 			writer.writeheader()
 
 			if self.config.generation_config.override_dipole_configs is not None:
-				override_names = self.config.generation_config.override_dipole_configs.keys()
-			elif self.config.generation_config.override_measurement_filesets is not None:
-				override_names = self.config.generation_config.override_measurement_filesets.keys()
+				override_names = (
+					self.config.generation_config.override_dipole_configs.keys()
+				)
+			elif (
+				self.config.generation_config.override_measurement_filesets is not None
+			):
+				override_names = (
+					self.config.generation_config.override_measurement_filesets.keys()
+				)
 			else:
 				override_names = None
 
-			if (override_names is not None):
+			if override_names is not None:
 				_logger.debug(
 					f"We had overridden dipole config, using override {override_names}"
 				)
@@ -237,33 +243,3 @@ def parse_args():
 	)
 	args = parser.parse_args()
 	return args
-
-
-def main():
-	args = parse_args()
-
-	tantri_configs = [
-		kalpaa.TantriConfig(31415, 100, 5, 100000),
-		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
-	]
-	generation_config = kalpaa.GenerationConfig(
-		tantri_configs=tantri_configs,
-		counts=[1],
-		num_replicas=3,
-		orientations=[tantri.dipoles.types.Orientation.Z],
-	)
-
-	config = kalpaa.Config(generation_config=generation_config)
-
-	kalpaa.common.set_up_logging(config, args.log_file)
-
-	_logger.info("Generating our data, for the following iterations")
-
-	_logger.info(config)
-
-	runner = Stage04Runner(config)
-	runner.run()
-
-
-if __name__ == "__main__":
-	main()

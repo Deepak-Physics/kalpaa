@@ -115,7 +115,12 @@ class Stage02Runner:
 						_logger.info(f"Working on {trial_name=}")
 						_logger.debug(f"Have {seed_index=}")
 						self.single_run_in_subdir(
-							job_index, cost, dot.label, trial_name, seed_index, override_name=override_key
+							job_index,
+							cost,
+							dot.label,
+							trial_name,
+							seed_index,
+							override_name=override_key,
 						)
 
 	def single_run_in_subdir(
@@ -188,6 +193,7 @@ class Stage02Runner:
 		seed = seed_index
 
 		# TODO find way to store this as a global config file
+		# TODO refactor to account for missing entries, (ex. if occupancy of 150 should use next highest value)
 		occupancies_dict = {
 			1: (500, 1000),
 			2: (250, 2000),
@@ -198,7 +204,9 @@ class Stage02Runner:
 			17: (50, 10000),
 			31: (50, 10000),
 			56: (25, 20000),
-			100: (5, 100000),
+			100: (2, 250000),
+			161: (1, 500000),
+			200: (1, 500000),
 		}
 
 		mccount, mccountcycles = occupancies_dict[avg_filled]
@@ -257,16 +265,17 @@ class Stage02Runner:
 				dipoles_dir.mkdir(exist_ok=True, parents=False)
 				self.run_in_subdir(dipoles_dir, override_key=override_name)
 
-		"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <kalpa>/out/z-10-2/dipoles"""
-		out_dir_path = self.config.get_out_dir_path()
-		subdirs = [child for child in out_dir_path.iterdir() if child.is_dir]
-		# _logger.info(f"Going to execute within each of the directories in {subdirs=}")
-		for subdir in subdirs:
-			# skip try finally for now just blow up if problem
-			_logger.debug(f"Running for {subdir=}")
-			dipoles_dir = subdir / "dipoles"
-			dipoles_dir.mkdir(exist_ok=True, parents=False)
-			self.run_in_subdir(subdir / "dipoles")
+		else:
+			"""Going to iterate over every folder in out_dir, and execute the subdir stuff inside dirs like <kalpa>/out/z-10-2/dipoles"""
+			out_dir_path = self.config.get_out_dir_path()
+			subdirs = [child for child in out_dir_path.iterdir() if child.is_dir]
+			# _logger.info(f"Going to execute within each of the directories in {subdirs=}")
+			for subdir in subdirs:
+				# skip try finally for now just blow up if problem
+				_logger.debug(f"Running for {subdir=}")
+				dipoles_dir = subdir / "dipoles"
+				dipoles_dir.mkdir(exist_ok=True, parents=False)
+				self.run_in_subdir(subdir / "dipoles")
 
 
 def parse_args():
@@ -283,28 +292,3 @@ def parse_args():
 	)
 	args = parser.parse_args()
 	return args
-
-
-def main():
-	args = parse_args()
-
-	tantri_configs = [
-		kalpaa.TantriConfig(31415, 100, 5, 100000),
-		kalpaa.TantriConfig(314, 100, 0.00005, 100000),
-	]
-	generation_config = kalpaa.GenerationConfig(tantri_configs=tantri_configs)
-
-	config = kalpaa.Config(generation_config=generation_config)
-
-	kalpaa.common.set_up_logging(config, args.log_file)
-
-	_logger.info("Generating our data, for the following iterations")
-
-	_logger.info(config)
-
-	runner = Stage02Runner(config)
-	runner.run()
-
-
-if __name__ == "__main__":
-	main()
