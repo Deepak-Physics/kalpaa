@@ -74,6 +74,13 @@ def parse_args():
 	)
 
 	parser.add_argument(
+		"--log-stream",
+		action="store_true",
+		help="Log to stream",
+		default=False,
+	)
+
+	parser.add_argument(
 		"-d",
 		"--directory-label",
 		type=str,
@@ -122,7 +129,11 @@ def main():
 
 	_logger.info(skip)
 
-	kalpaa.common.set_up_logging(config, str(root / f"logs/kalpaa_{label}.log"))
+	kalpaa.common.set_up_logging(
+		config,
+		log_stream=args.log_stream,
+		log_file=str(root / f"logs/kalpaa_{label}.log"),
+	)
 
 	_logger.info(
 		f"Root dir is {root}, copying over {config.general_config.indexes_json_name}, {config.general_config.dots_json_name} and {args.config_file}"
