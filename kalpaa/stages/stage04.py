@@ -156,13 +156,19 @@ class Stage04Runner:
 			writer.writeheader()
 
 			if self.config.generation_config.override_dipole_configs is not None:
-				override_names = self.config.generation_config.override_dipole_configs.keys()
-			elif self.config.generation_config.override_measurement_filesets is not None:
-				override_names = self.config.generation_config.override_measurement_filesets.keys()
+				override_names = (
+					self.config.generation_config.override_dipole_configs.keys()
+				)
+			elif (
+				self.config.generation_config.override_measurement_filesets is not None
+			):
+				override_names = (
+					self.config.generation_config.override_measurement_filesets.keys()
+				)
 			else:
 				override_names = None
 
-			if (override_names is not None):
+			if override_names is not None:
 				_logger.debug(
 					f"We had overridden dipole config, using override {override_names}"
 				)
