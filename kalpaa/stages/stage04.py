@@ -5,7 +5,6 @@ import csv
 import kalpaa
 import kalpaa.common
 import kalpaa.inference_coalesce
-import tantri.dipoles.types
 
 _logger = logging.getLogger(__name__)
 
