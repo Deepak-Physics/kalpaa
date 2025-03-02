@@ -22,6 +22,7 @@
       'z_min': 5,
     }),
     'general_config': dict({
+      'check_completions': False,
       'dots_json_name': 'test_dots.json',
       'indexes_json_name': 'test_indexes.json',
       'log_pattern': '%(asctime)s | %(message)s',
@@ -103,6 +104,7 @@
       'z_min': 5,
     }),
     'general_config': dict({
+      'check_completions': False,
       'dots_json_name': 'dots.json',
       'indexes_json_name': 'indexes.json',
       'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',
@@ -184,6 +186,7 @@
       'z_min': 0,
     }),
     'general_config': dict({
+      'check_completions': False,
       'dots_json_name': 'dots.json',
       'indexes_json_name': 'indexes.json',
       'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',
@@ -263,6 +266,7 @@
       'z_min': 5,
     }),
     'general_config': dict({
+      'check_completions': False,
       'dots_json_name': 'test_dots.json',
       'indexes_json_name': 'test_indexes.json',
       'log_pattern': '%(asctime)s | %(process)d | %(levelname)-7s | %(name)s:%(lineno)d | %(message)s',

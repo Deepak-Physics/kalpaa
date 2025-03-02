@@ -81,6 +81,9 @@ class GeneralConfig:
 
 	skip_to_stage: typing.Optional[int] = None
 
+	# if true check for existence of completion sentinel files before running
+	check_completions: bool = False
+
 
 @dataclass(frozen=True)
 class DefaultModelParamConfig:

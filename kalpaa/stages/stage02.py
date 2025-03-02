@@ -17,6 +17,7 @@ import json
 
 import kalpaa
 import kalpaa.common
+import kalpaa.completions
 
 
 _logger = logging.getLogger(__name__)
@@ -101,6 +102,19 @@ class Stage02Runner:
 			_logger.debug(f"Have {num_jobs=}")
 			seed_index = 0
 			for job_index in range(num_jobs):
+
+				_logger.debug(f"Working on {job_index=}")
+				completion_name = f"stage02.job_{job_index}.complete"
+				completion = kalpaa.completions.check_completion_file(
+					self.config, completion_name
+				)
+				if completion == kalpaa.completions.CompletionsStatus.COMPLETE:
+					_logger.info(f"Skipping {completion_name}")
+					continue
+				elif completion == kalpaa.completions.CompletionsStatus.INVALID:
+					_logger.error(f"Invalid completion status for {completion_name}")
+					raise ValueError(f"Invalid completion status for {completion_name}")
+
 				for cost in self.config.deepdog_config.costs_to_try:
 					for dot in self.dots:
 
@@ -112,6 +126,7 @@ class Stage02Runner:
 						trial_name = (
 							f"{dot.label}-{combined_dot_name}-{cost}-{job_index}"
 						)
+
 						_logger.info(f"Working on {trial_name=}")
 						_logger.debug(f"Have {seed_index=}")
 						self.single_run_in_subdir(
@@ -122,6 +137,7 @@ class Stage02Runner:
 							seed_index,
 							override_name=override_key,
 						)
+				kalpaa.completions.set_completion_file(self.config, completion_name)
 
 	def single_run_in_subdir(
 		self,
@@ -230,6 +246,8 @@ class Stage02Runner:
 			write_successes_to_file=True,
 			tag=trial_name,
 			write_bayesrun_file=True,
+			bayesrun_file_timestamp=False,
+			skip_if_exists=True,  # Can't see why we wouldn't want this, maybe hook to check_completions later
 		)
 
 		_logger.info(f"{deepdog_config=}")
