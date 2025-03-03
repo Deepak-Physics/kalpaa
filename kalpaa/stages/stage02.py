@@ -83,7 +83,7 @@ class Stage02Runner:
 		)
 		_logger.info(f"Got dots {self.dots=}")
 
-	def _dots_to_include(self, current_dot: str) -> typing.Sequence[str]:
+	def _dots_to_include(self, current_dot: str) -> typing.List[str]:
 		if current_dot == "dot1":
 			return ["dot1"]
 		if current_dot == "dot2":
@@ -116,27 +116,60 @@ class Stage02Runner:
 					raise ValueError(f"Invalid completion status for {completion_name}")
 
 				for cost in self.config.deepdog_config.costs_to_try:
-					for dot in self.dots:
+					if self.config.deepdog_config.manual_dot_seeds is not None:
+						for config_i, manual_config in enumerate(
+							self.config.deepdog_config.manual_dot_seeds
+						):
 
-						seed_index += 1
+							seed_index += 1
+							# validate config
 
-						combined_dot_name = ",".join(
-							[d for d in self._dots_to_include(dot.label)]
-						)
-						trial_name = (
-							f"{dot.label}-{combined_dot_name}-{cost}-{job_index}"
-						)
+							dot_label = str(config_i) + str(manual_config).translate(
+								str.maketrans("", "", "[]\",' ")
+							)
+							dot_set = set()
+							for dot_entry in manual_config:
+								for dot_name in dot_entry:
+									dot_set.add(dot_name)
+							_logger.info(f"Dot set {dot_set=}")
+							dot_included = ",".join([d for d in sorted(dot_set)])
+							trial_name = (
+								f"{dot_label}-{dot_included}-{cost}-{job_index}"
+							)
 
-						_logger.info(f"Working on {trial_name=}")
-						_logger.debug(f"Have {seed_index=}")
-						self.single_run_in_subdir(
-							job_index,
-							cost,
-							dot.label,
-							trial_name,
-							seed_index,
-							override_name=override_key,
-						)
+							_logger.info(f"Working on {trial_name=}")
+							_logger.debug(f"Have {seed_index=}")
+							self.single_run_in_subdir(
+								job_index,
+								cost,
+								dot_label,
+								trial_name,
+								seed_index,
+								override_name=override_key,
+								dot_spec=manual_config,
+							)
+					else:
+						for dot in self.dots:
+
+							seed_index += 1
+
+							combined_dot_name = ",".join(
+								[d for d in self._dots_to_include(dot.label)]
+							)
+							trial_name = (
+								f"{dot.label}-{combined_dot_name}-{cost}-{job_index}"
+							)
+
+							_logger.info(f"Working on {trial_name=}")
+							_logger.debug(f"Have {seed_index=}")
+							self.single_run_in_subdir(
+								job_index,
+								cost,
+								dot.label,
+								trial_name,
+								seed_index,
+								override_name=override_key,
+							)
 				kalpaa.completions.set_completion_file(self.config, completion_name)
 
 	def single_run_in_subdir(
@@ -147,6 +180,7 @@ class Stage02Runner:
 		trial_name: str,
 		seed_index: int,
 		override_name: typing.Optional[str] = None,
+		dot_spec: typing.Optional[typing.Sequence[typing.Sequence[str]]] = None,
 	):
 		# _logger.info(f"Got job index {job_index}")
 		# NOTE This guy runs inside subdirs, obviously. In something like <kalpa>/out/z-10-2/dipoles
@@ -193,8 +227,26 @@ class Stage02Runner:
 				for tantri_index in range(num_tantri_configs)
 			]
 
-		dot_names = self._dots_to_include(dot_name)
-		_logger.debug(f"Got dot names {dot_names}")
+		single_dot_names: typing.List[str] = []
+		pair_dot_names: typing.List[typing.Tuple[str, str]] = []
+		if dot_spec is not None:
+			_logger.info(f"Received dot_spec {dot_spec}, validating")
+			for dot_entry in dot_spec:
+				_logger.debug(f"Working on {dot_entry=}")
+				if len(dot_entry) not in (1, 2):
+					raise ValueError(
+						f"Invalid dot spec {dot_spec}, {dot_entry} has wrong length"
+					)
+
+				if len(dot_entry) == 1:
+					_logger.debug(f"Adding {dot_entry[0]} to single_dot_names")
+					single_dot_names.append(dot_entry[0])
+				else:
+					pair_dot_names.append((dot_entry[0], dot_entry[1]))
+		else:
+			single_dot_names = self._dots_to_include(dot_name)
+			pair_dot_names = []
+		_logger.debug(f"Got dot names {single_dot_names=}, {pair_dot_names=}")
 
 		models = []
 
@@ -252,12 +304,25 @@ class Stage02Runner:
 
 		_logger.info(f"{deepdog_config=}")
 
-		stdev_cost_function_filters = [
-			b.stdev_cost_function_filter(
-				dot_names, cost, self.config.deepdog_config.use_log_noise
-			)
-			for b in binned_datas
-		]
+		stdev_cost_function_filters = []
+
+		if len(pair_dot_names):
+			pair_stdev_cost_function_filters = [
+				b.stdev_cost_function_filter(
+					pair_dot_names, cost, self.config.deepdog_config.use_log_noise
+				)
+				for b in binned_datas
+			]
+			stdev_cost_function_filters.extend(pair_stdev_cost_function_filters)
+
+		if len(single_dot_names):
+			single_stdev_cost_function_filters = [
+				b.stdev_cost_function_filter(
+					single_dot_names, cost, self.config.deepdog_config.use_log_noise
+				)
+				for b in binned_datas
+			]
+			stdev_cost_function_filters.extend(single_stdev_cost_function_filters)
 
 		_logger.debug(f"{stdev_cost_function_filters=}")
 		combining_filter = deepdog.direct_monte_carlo.compose_filter.ComposedDMCFilter(

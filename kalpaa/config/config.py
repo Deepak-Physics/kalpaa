@@ -154,6 +154,18 @@ class DeepdogConfig:
 	# Whether to use a log log cost function
 	use_log_noise: bool = False
 
+	# Manually specifying which dots to use
+	# Outer layer is multiple configurations, within that is which dots to combine, then the inner layer is to distinguish single dots and pairs.
+	# example:
+	# [
+	# 	[ ["dot1"]], # first one is to use just dot1
+	#   [ ["dot1"], ["dot2"] ] # second one is to use dot1 and dot2
+	#   [ ["dot1", "dot2"] ] # third one is to use dot1 and dot2 as a pair
+	# ]
+	manual_dot_seeds: typing.Optional[
+		typing.Sequence[typing.Sequence[typing.Sequence[str]]]
+	] = None
+
 
 @dataclass(frozen=True)
 class Config:

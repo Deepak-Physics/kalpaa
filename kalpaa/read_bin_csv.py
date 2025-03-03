@@ -153,7 +153,7 @@ class MeasurementGroup:
 			input_array,
 			meas_array,
 			stdev_array,
-			log_noise=use_log_noise,
+			log_noise=use_log_noise and not self._using_pairs,
 			use_pair_measurement=self._using_pairs,
 		)
 

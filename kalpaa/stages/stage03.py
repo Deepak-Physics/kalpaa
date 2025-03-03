@@ -24,6 +24,7 @@ import tantri.dipoles.types
 # folder in curr dir
 import kalpaa
 import kalpaa.common
+import kalpaa.completions
 
 
 _logger = logging.getLogger(__name__)
@@ -48,17 +49,24 @@ OUT_FIELDNAMES = [
 ]
 
 
-def coalesced_filename(dot_name, target_cost) -> str:
-	return f"coalesced-{dot_name}-{target_cost}.csv"
+def coalesced_filename(subdir_name: str) -> str:
+	return f"coalesced-{subdir_name}.csv"
 
 
-def read_coalesced_csv(parent_path: pathlib.Path, dot_name: str, target_cost):
+def read_coalesced_csv(parent_path: pathlib.Path, subdir_name: str):
+
 	# csv_name = f"coalesced-{dot_name}-{target_cost}.csv"
-	csv_path = parent_path / coalesced_filename(dot_name, target_cost)
+	csv_path = parent_path / coalesced_filename(subdir_name)
 	_logger.debug(f"{csv_path=}")
 	with csv_path.open("r", newline="") as csvfile:
 		reader = csv.DictReader(csvfile)
 		out_list = []
+
+		subdir_split = subdir_name.rsplit("-", 1)
+
+		dot_name = subdir_split[0]
+		target_cost = subdir_split[1]
+		_logger.debug(f"{dot_name=}, {target_cost=} for subdir_name {subdir_name=}")
 		for row in reader:
 			row["dot_name"] = dot_name
 			row["target_cost"] = target_cost
@@ -86,12 +94,15 @@ class Stage03Runner:
 		with out_path.open("w", newline="") as outfile:
 			writer = csv.DictWriter(outfile, OUT_FIELDNAMES)
 			writer.writeheader()
-			for dot in self.dots:
-				for cost in self.config.deepdog_config.costs_to_try:
-					_logger.info(f"Reading {dot=} {cost=}")
-					rows = read_coalesced_csv(sorted_dir, dot, cost)
-					for row in rows:
-						writer.writerow(row)
+			for subdir in sorted_dir.iterdir():
+				if not subdir.is_dir():
+					_logger.info(f"That's not a dir {subdir=}")
+					continue
+				subdir_name = subdir.name
+				_logger.info(f"Reading for {subdir_name=}")
+				rows = read_coalesced_csv(sorted_dir, subdir_name)
+				for row in rows:
+					writer.writerow(row)
 
 	def run_in_subdir(self, subdir: pathlib.Path):
 		"""
@@ -101,33 +112,49 @@ class Stage03Runner:
 
 			_logger.debug(f"Running inside {subdir=}")
 
-			kalpaa.stages.stage03_1.move_all_in_dipoles(subdir / "dipoles")
+			subdir_name = subdir.name
+			completion_name = f"stage03_1.job_{subdir_name}.complete"
+			completion = kalpaa.completions.check_completion_file(
+				self.config, completion_name
+			)
+			if completion == kalpaa.completions.CompletionsStatus.COMPLETE:
+				_logger.info(f"Skipping {completion_name}")
+				# continue
+			elif completion == kalpaa.completions.CompletionsStatus.INVALID:
+				_logger.error(f"Invalid completion status for {completion_name}")
+				raise ValueError(f"Invalid completion status for {completion_name}")
+			else:
+				_logger.info(f"Moving dipoles for {subdir=}")
+				kalpaa.stages.stage03_1.move_all_in_dipoles(subdir / "dipoles")
+				kalpaa.completions.set_completion_file(self.config, completion_name)
 
 			seed_index = 0
 
 			sorted_dir = pathlib.Path(kalpaa.common.sorted_bayesruns_name())
 			_logger.info(f"{sorted_dir.resolve()}")
 
-			for cost in self.config.deepdog_config.costs_to_try:
-				for dot in self.dots:
+			for sorted_subdir in sorted_dir.iterdir():
+				if not subdir.is_dir():
+					_logger.info(f"That's not a dir {subdir=}")
+					continue
 
-					seed_index += 1
-					# TODO pull out
-					sorted_subdir = sorted_dir / f"{dot}-{cost}"
+				seed_index += 1
+				# TODO pull out
+				# sorted_subdir = sorted_dir / f"{dot}-{cost}"
 
-					# TODO need to refactor deepdog probs method so I don't have to dump into args like this
-					probs_args = argparse.Namespace()
-					probs_args.bayesrun_directory = sorted_subdir
-					probs_args.indexify_json = self.config.absify(
-						self.config.general_config.indexes_json_name
-					)
-					probs_args.coalesced_keys = ""
-					probs_args.uncoalesced_outfile = None
-					probs_args.coalesced_outfile = sorted_dir / coalesced_filename(
-						dot, cost
-					)
+				# TODO need to refactor deepdog probs method so I don't have to dump into args like this
+				probs_args = argparse.Namespace()
+				probs_args.bayesrun_directory = sorted_subdir
+				probs_args.indexify_json = self.config.absify(
+					self.config.general_config.indexes_json_name
+				)
+				probs_args.coalesced_keys = ""
+				probs_args.uncoalesced_outfile = None
+				probs_args.coalesced_outfile = sorted_dir / coalesced_filename(
+					sorted_subdir.name
+				)
 
-					deepdog.cli.probs.main.main(probs_args)
+				deepdog.cli.probs.main.main(probs_args)
 
 			self.merge_coalesceds(sorted_dir)
 
