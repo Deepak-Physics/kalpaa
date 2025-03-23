@@ -155,3 +155,6 @@ out/
 /kalpa.toml
 /indexes.json
 /dots.json
+
+# nix
+result
