@@ -70,3 +70,24 @@ release version="":
 
 # htmlcov:
 # 	poetry run pytest --cov-report=html
+
+# build docker image
+build-container:
+	#!/usr/bin/env bash
+	set -euxo pipefail
+	nix build .#kalpaa-docker-image
+
+# load the image into docker
+load-container:
+	#!/usr/bin/env bash
+	set -euxo pipefail
+	docker load < result
+
+# build and load in one step
+build-load-container: build-container load-container
+	echo "Image loaded successfully!"
+
+exec-container:
+	#!/usr/bin/env bash
+	set -euxo pipefail
+	docker run -it -v $(pwd)/kalpaa.toml:/workspace/kalpaa.toml -v $(pwd)/dots.json:/workspace/dots.json -v $(pwd)/indexes.json:/workspace/indexes.json kalpaa /bin/bash
